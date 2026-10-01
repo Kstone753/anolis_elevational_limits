@@ -1,7 +1,6 @@
 
 #Practice round from last meeting: 
 
-install.packages("tidyverse")
 library(tidyverse)
 
 data <- read.csv("raw_data/anolis_inat_obs_cleaned.csv")
@@ -15,14 +14,7 @@ latlong <- ggplot(cris_data_clean, aes(x=longitude, y=latitude))+
 
 citation()
 
-
 ############### SUBSETTING DATA/CREATING ELEVATION DATAFRAME #########
-
-install.packages("tidyverse")
-library(tidyverse)
-
-#Other code was having trouble opening the file so I manually chose the file instead
-data <- read.csv(file.choose())
 
 #Cleaning our data (aka there are some entries for scientific name that don't have a species, I want to remove those!)
 data_species <- subset(data, scientific_name!="Anolis")
@@ -97,11 +89,15 @@ joined_total
 
 Bar_plot <- ggplot(joined_total, aes(y = scientific_name))+
   geom_linerange(aes(xmin = min_elevation_iNat, xmax = max_elevation_iNat, color = "iNaturalist"))+
-  geom_linerange(aes(xmin = min_elevation_squambase, xmax = max_elevation_squambase, color = "Squambase"))+
+  geom_linerange(
+    aes(y = scientific_name, xmin = min_elevation_squambase, xmax = max_elevation_squambase, color = "Squambase"),
+    )+
   labs(x = "Elevational Range (m)", y = "Scientific Name", color = "Database")+
   theme(axis.text.y = element_text(size = 5))
 
 Bar_plot
+
+
 
 #This plot looks a little messy, let's try to reorder the species going from largest range to smallest
 #MY IDEA: find the lowest min value across both databases and highest max value across both databases, then calculate the difference between those values (aka find the range) for all species and reorder the species from highest to lowest range then replot!
