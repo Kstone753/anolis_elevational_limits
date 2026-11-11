@@ -2,3 +2,10 @@
 .Rhistory
 .RData
 .Ruserdata
+.DS_Store
+
+# large external inputs (see PROCESSING.md and scripts/get_external_data.R)
+external_data/
+
+# Natural Earth cache (re-downloaded by the scripts)
+derived_data/natural_earth/

@@ -1,0 +1,58 @@
+binomial,elev_limit_source,reason
+Anolis australis,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis doris,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis higuey,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis hispaniolae,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis neglectus,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis nemonteae,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis quimbaya,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis ravifaux,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis richteri,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis riparius,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis robinsoni,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis tequendama,squambase,SquamBase limits but no range in anolis_ranges.gpkg
+Anolis aridius,inat (all),iNat name does not match any GARD range name
+Anolis australis,inat (all),iNat name does not match any GARD range name
+Anolis callainus,inat (all),iNat name does not match any GARD range name
+Anolis higuey,inat (all),iNat name does not match any GARD range name
+Anolis hispaniolae,inat (all),iNat name does not match any GARD range name
+Anolis maynardii,inat (all),iNat name does not match any GARD range name
+Anolis nemonteae,inat (all),iNat name does not match any GARD range name
+Anolis ravifaux,inat (all),iNat name does not match any GARD range name
+Anolis richteri,inat (all),iNat name does not match any GARD range name
+Anolis saxatilis,inat (all),iNat name does not match any GARD range name
+Anolis agassizi,none,no cell centre with climate data inside the range
+Anolis agassizi,squambase,no cell of the range within the elevational limits
+Anolis campbelli,squambase,no cell of the range within the elevational limits
+Anolis concolor,inat_min_max,no cell of the range within the elevational limits
+Anolis concolor,inat_99,no cell of the range within the elevational limits
+Anolis concolor,inat_95,no cell of the range within the elevational limits
+Anolis concolor,inat_90,no cell of the range within the elevational limits
+Anolis cuscoensis,squambase,no cell of the range within the elevational limits
+Anolis darlingtoni,squambase,no cell of the range within the elevational limits
+Anolis divius,inat_min_max,no cell of the range within the elevational limits
+Anolis divius,inat_99,no cell of the range within the elevational limits
+Anolis divius,inat_95,no cell of the range within the elevational limits
+Anolis divius,inat_90,no cell of the range within the elevational limits
+Anolis eugenegrahami,squambase,no cell of the range within the elevational limits
+Anolis fortunensis,squambase,no cell of the range within the elevational limits
+Anolis garridoi,squambase,no cell of the range within the elevational limits
+Anolis hyacinthogularis,squambase,no cell of the range within the elevational limits
+Anolis inderenae,squambase,no cell of the range within the elevational limits
+Anolis kathydayae,squambase,no cell of the range within the elevational limits
+Anolis lamari,squambase,no cell of the range within the elevational limits
+Anolis lineatus,squambase,no cell of the range within the elevational limits
+Anolis longiceps,squambase,no cell of the range within the elevational limits
+Anolis menta,squambase,no cell of the range within the elevational limits
+Anolis mestrei,squambase,no cell of the range within the elevational limits
+Anolis muralla,squambase,no cell of the range within the elevational limits
+Anolis oporinus,squambase,no cell of the range within the elevational limits
+Anolis peruensis,squambase,no cell of the range within the elevational limits
+Anolis placidus,squambase,no cell of the range within the elevational limits
+Anolis pseudokemptoni,squambase,no cell of the range within the elevational limits
+Anolis rimarum,squambase,no cell of the range within the elevational limits
+Anolis rubribarbaris,squambase,no cell of the range within the elevational limits
+Anolis taylori,squambase,no cell of the range within the elevational limits
+Anolis terraealtae,squambase,no cell of the range within the elevational limits
+Anolis wampuensis,squambase,no cell of the range within the elevational limits
+Anolis williamsmittermeierorum,squambase,no cell of the range within the elevational limits

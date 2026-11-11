@@ -1,0 +1,37 @@
+scientific_name,n_obs_dropped,reason,species_lost
+Anolis,7,identified to genus only,TRUE
+Anolis agassizi,2,missing elevation,TRUE
+Anolis allisoni,16,missing elevation,FALSE
+Anolis auratus,5,missing elevation,FALSE
+Anolis biporcatus,2,missing elevation,FALSE
+Anolis callainus,3,missing elevation,FALSE
+Anolis capito,1,missing elevation,FALSE
+Anolis carolinensis,99,missing elevation,FALSE
+Anolis charlesmyersi,1,missing elevation,FALSE
+Anolis concolor,4,missing elevation,FALSE
+Anolis conspersus,11,missing elevation,FALSE
+Anolis cristatellus,70,missing elevation,FALSE
+Anolis distichus,11,missing elevation,FALSE
+Anolis extremus,2,missing elevation,FALSE
+Anolis ferreus,2,missing elevation,FALSE
+Anolis gingivinus,25,missing elevation,FALSE
+Anolis grahami,10,missing elevation,FALSE
+Anolis hispaniolae,9,missing elevation,FALSE
+Anolis homolechis,1,missing elevation,FALSE
+Anolis humilis,4,missing elevation,FALSE
+Anolis lemurinus,2,missing elevation,FALSE
+Anolis limifrons,13,missing elevation,FALSE
+Anolis lineatopus,8,missing elevation,FALSE
+Anolis lineatus,5,missing elevation,FALSE
+Anolis marmoratus,9,missing elevation,FALSE
+Anolis nebulosus,3,missing elevation,FALSE
+Anolis oculatus,1,missing elevation,FALSE
+Anolis pulchellus,7,missing elevation,FALSE
+Anolis ravifaux,4,missing elevation,FALSE
+Anolis roquet,5,missing elevation,FALSE
+Anolis sagrei,113,missing elevation,FALSE
+Anolis scriptus,7,missing elevation,FALSE
+Anolis smaragdinus,16,missing elevation,FALSE
+Anolis stratulus,8,missing elevation,FALSE
+Anolis terraealtae,1,missing elevation,FALSE
+Anolis viridius,3,missing elevation,FALSE
