@@ -1,0 +1,112 @@
+---
+title: "Changes in Climates Experienced"
+format: html
+editor: visual
+---
+
+## Outline: 
+1. Show data sources -> GARD ID database.
+2. Obtain additional data -> WorldClim BIO variables.
+3. Clean GARD ID database -> Remove ocean areas etc.
+4. Calculate BIO variables across range and within elevational limits.
+5. Plots:
+  a. Example of changes in ranges based on elevational boundaries -> Use to extremes, one that doesn't change much, one that changes a lot like an Andean anole.
+  b. Changes in mean, min, max of each BIO variable.
+  c. Ranking of which variable changes the most.
+  d. Ranking of which species changes the most by each variable.
+  e. For important variables -> Plot the $\Delta$ BIO 6 ~ $\Delta$ Elev change.
+  
+## Showing Data Sources
+
+## Obtaining Additional Data: WorldClim BIO variables 
+
+##Cleaning GARD ID database
+
+Goal: Here we are removing water bodies from the geographic range of Anolis species (using GARD 1.7 range maps). 
+
+Notes: In this step of the process we are simply excluding parts of species' ranges that include water bodies, these ranges are not YET being modified for elevation (this is a future step). Also, the GARD file is a read-only file.
+
+1. Read GARD 1.7 polygons whose `binomial` starts with "Anolis ":
+   **429 species**.
+2. Repair invalid geometries (`terra::makeValid`): 5 polygons.
+3. Clip each range to Natural Earth 1:10m land with lakes erased. This is the
+   same mask used for `elev_masked.tif` (see `scripts/get_external_data.R`),
+   applied to the polygons instead of the raster.
+4. Drop species with no land left: **3 species** (*A. altavelensis*,
+   *A. desechensis*, *A. kahouannensis*), all on islets missing from the
+   1:10m land polygons.
+
+Result: **426 species**. Most ranges keep nearly all their area (median
+99.9%), but some small-island species lose most of it to the coarse
+coastline (e.g. *A. fairchildi* keeps 8%, *A. nubilus* 16%).
+
+
+
+GARD -> global assessment for reptile distributions. Each polygon within this file is a geographic shape representing a range area for a species. 
+
+These steps require the 'terra' and 'rnaturalearth' packages. We are also specifying out input, output, and log file. Remember the log file contains a lost of all the dropped/excluded observations. dir.create() creates the directory/folder specified by ne_dir (like in the elevational limits code)
+```{r}
+
+library(terra)
+library(rnaturalearth)
+
+source("scripts/paths.R")   # gard_file, ne_dir
+output_file <- "derived_data/anolis_ranges.gpkg"
+log_file    <- "derived_data/logs/anolis_ranges_dropped.csv"
+
+require_files(gard_file)
+dir.create(ne_dir, showWarnings = FALSE, recursive = TRUE)
+```
+
+Next we want to pull only the ranges for Anolis species from GARD.
+
+First we use the vect() function which reads spatial vector data, like polygons, and define a new object anolis where this data will be stored. We are reading in our GARD dataset and using a SQL query (used to obtain specific info from databases). 
+
+SQL query: SELECT * means to retrieve all columns where * means everything. We are getting all columns from Gard_1_7_ranges. WHERE binomial LIKE 'Anolis %' is a condition where we only retrieve data who bionomial field begins with Anolis (% means whatever characters are after Anolis don't matter)
+
+After isolating only the Anolis genus, we used the makeValid() function to repair invalid spatial geometries. Apparently these polygons representing the ranges must follow specific geometric rules like having connected edges, boundaries can't cross themselves, etc. makeValid() will attempt to correct any of these errors. woah, How does it do this without making substantial changes????
+
+Next within the anolis dataset, we are renaming a column. names() returns all the names of all the columns in anolis, then [names(anolis) == area] checks which of these columns names is called or equal to "area" -> giving us TRUE or FALSE for each column. The column that returns TRUE aka the "area" column will be renamed gard_area_km2 -> this is the original unmodified polygon from GARD. 
+
+Finally we print the number of anolis species that were imported from GARD with the message() function. 
+```{r}
+#Obtaining Anolis ranges from GARD
+
+anolis <- vect(
+  gard_file,
+  query = "SELECT * FROM Gard_1_7_ranges WHERE binomial LIKE 'Anolis %'"
+)
+anolis <- makeValid(anolis)   # a few GARD polygons are invalid
+names(anolis)[names(anolis) == "area"] <- "gard_area_km2"
+message(nrow(anolis), " Anolis species read from GARD")
+```
+
+Next up is deriving the land polygons without lakes (Natural Earth, 1:10m) -> are we going to essentially lay the GARD ranges on top of the land polygons to determine which parts of these ranges are land vs water??? what does this "(Natural Earth, 1:10m)" mean exactly?
+
+Here we are creating a function, with one argument, called 'load_ne'. The "type" that we put as the argument into load_ne could be "land" or "ocean" depending on which Natural Earth dataset we want to work with. Then we build a path to the file we want to load and save it as path. past0() combines text together without spaces. file.path() combines the directory (left) and filename (right) into a complete file path -> essentially telling R where our ne file should be located. Then, using an if statement, we are checking whether the file already exists at the path we just created. If it does not then we are saying to download the ne file on the 1:10 million scale (scale = 10), the specific dataset specified by the function input (type = type), in the physical geography category, load = FALSE prevents the function from automatically loading the dataset -> why is that useful???
+
+Remember vect() reads in spatial data, so vect(path) is just reading in the ne spatial data we just obtained. 
+```{r}
+load_ne <- function(type) {
+  path <- file.path(ne_dir, paste0("ne_10m_", type, ".gpkg"))
+  if (!file.exists(path)) {
+    ne_download(scale = 10, type = type, category = "physical",
+                destdir = ne_dir, load = FALSE)
+  }
+  vect(path)
+}
+```
+
+This first line is creating a geographic boundary called 'region' for the Anolis data. ext() gets the geographic bounding box of all the Anolis polygons (min and max longitude & latitude) and +1 expands the bounding vox by one degree in every direction. How do we know to expand it by 1 degree? Why do we expand it by one degree? Is this a common convention???
+
+The second line is using our new function load_ne() to load in the land data from Natural Earth but processing it 1. trimming the spatial data to the extent defined by Anolis regions only 2. makeValid() repairs any invalid geometries 3. aggregate() combines adjacent polygons that share the same attributes into larger features (why do we do this???). Finally after processing the "land" ne data we are storing it an object termed 'land'.
+
+LEFT OFF HERE - ON 3RD LINE IN THIS CHUNK
+```{r}
+region <- ext(anolis) + 1   # degrees of margin around all Anolis ranges
+land  <- load_ne("land")  |> crop(region) |> makeValid() |> aggregate()
+lakes <- load_ne("lakes") |> crop(region) |> makeValid() |> aggregate()
+land  <- erase(land, lakes)
+```
+The output here is a dataframe that contains one range polygon per species with 6 columns: binomial, TaxonID, group, family, gard_area_km2 (the original GARD polygon), and land_area_km2 (our new area after removing water bodies).
+

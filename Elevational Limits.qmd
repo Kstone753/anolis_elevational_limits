@@ -1,0 +1,187 @@
+---
+title: "Anolis Elevational Limits"
+format: html
+editor: visual
+---
+
+## OUTLINE:
+
+1.  Show data sources - Squambase + iNaturalist 
+2.  Derive elevational limits from iNat: 1. Obtain elevation for each observation 2. Obtain extreme, 95% and 99% quantile of elevation for elevational limits
+3.  Plots: 1. Elevational limit estimation comparison. 2. Changes in upper and lower elevational limits depending on source.
+
+## ToDo:
+
+-figure out how to show data sources
+-create plots
+-organize explanations in a cleaner manner/hide explanations that are specific for me
+
+```{r}
+#| label: load_packages 
+#| include: false 
+
+#install.packages ("tidyverse")
+#install.packages("terra")
+#install.packages("rnaturalearth")
+#install.packages("geodata")
+library(tidyverse)
+library(terra)
+library(rnaturalearth)
+library(geodata)
+
+```
+
+## The Data Sources: Squambase + iNaturalist
+
+how am I going to "show" the data sources????
+
+## Deriving Elevational Limits from iNat
+
+The goal of these chunks of code are to create a table of per-species elevational limits derived from iNat. This table will include scientific name, number of observations (with a non-missing elevation), minimum and maximum elevation aka the most extreme observations (in m), and percentile elevational limits for each species (2.5/97.5, 5/95, 0.5/99.5).
+
+NOTE: For species that have only a few observations, the quantiles are not going to be very reliable so it is important to check the num of observations (n_obs) before using those!
+
+First we specify all the files being created or filtered in. We are inputting our raw data and saving it as input_file, then specifying our resultant cleaned data as output_file, and then saving any changes we made/dropped observations as log_file.
+
+```{r}
+library(tidyverse)
+
+input_file  <- "raw_data/anolis_inat_obs_cleaned.csv"
+output_file <- "derived_data/inat_elevation_ranges.csv"
+log_file    <- "derived_data/logs/inat_elevation_ranges_dropped.csv"
+
+```
+
+iNat automatically drops observations that are worse than a 300m threshold, so if that is okay then NULL keeps everything. You could assign a different threshold where observations with positional accuracy (m) is worse than this would get dropped.
+
+```{r}
+
+max_positional_accuracy <- NULL
+
+```
+
+Here we are reading in our raw data. We are suppressing R's normal function of telling us the data type assigned to each column with show_col_types = FALSE. With the next code segment, we are specifying that we want the field.sex column to be treated as a character variable (text).
+
+QUESTION: there's nothing in field.sex except a bunch of NA's what is the point of doing this extra step, are we even using this info?
+
+```{r}
+
+obs <- read_csv(input_file, show_col_types = FALSE,
+                col_types = cols(field.sex = col_character()))
+
+```
+
+This below chunk removes certain observations from the dataset while also keeping a record of what was removed and why. The first line creates an empty list called dropped and the next chunk creates a new function called drop_obs.
+
+The function takes three arguments, obs = the dataset, keep = a logical condition telling us which observations should be kept (TRUE) or removed (FALSE), and a reason why observations were removed.
+
+Then we take the observations being removed, summarize them, and save the summary in the "dropped" list.
+
+"dropped\[\[reason\]\] \<\<-" The entry in the list will be named according to the value of "reason" "obs \|\> filter(!keep) \|\>" This pipes in the original dataset "obs" and selects the observations I am dropping "count(scientific_name, name = "no_obs_dropped") \|\> Then we are counting how many observations were dropped for each species and naming this count column "n_obs_dropped" "mutate(reason = reason)" Creates a new column called reason and fills every row in that column with the value of the reason argument passed into the function. "obs\[keep, \]" This is what the function returns -\> we retain only the rows where keep is TRUE
+
+Overall, this chunk is creating a function that will help to return the cleaned dataset and dropped list (that includes species, removal reason, and counts)
+
+```{r}
+dropped <- list()
+drop_obs <- function(obs, keep, reason) {
+  dropped[[reason]] <<- obs |>
+    filter(!keep) |>
+    count(scientific_name, name = "n_obs_dropped") |>
+    mutate(reason = reason)
+  obs[keep, ]
+}
+```
+
+Now we are using our new function we just created, inputting the given arguments (obs - aka our dataset, our keep criteria, reason)
+
+1.  Dropping observations identified only to genus
+
+```{r}
+
+obs <- drop_obs(obs, obs$scientific_name != "Anolis",
+                "identified to genus only")
+```
+
+2.  Dropping observations with no elevation (remember the drop_obs() function retains the TRUE observations and removes the FALSE observations -\> so here we are retaining observations that have an elevation and removing those that don't)
+
+```{r}
+obs <- drop_obs(obs, !is.na(obs$elevation), "missing elevation")
+```
+
+3.  Dropping observations with positional accuracy worse than a threshold
+
+In this if statement, it is basically saying that if max_positional_accuracy has a value then it must execute the code inside the brackets. This if statement is useful because applying the positional accuracy filter here was an optional first step, so if we do apply a max acceptable positional accuracy then R applies this filter. If we don't, this filter is skipped.
+
+So if there is a specified max positional accuracy values, observations will only be retained if they have a positional accuracy value and that value is less than or equal to the specified threshold.
+
+```{r}
+if (!is.null(max_positional_accuracy)) {
+  obs <- drop_obs(obs, !is.na(obs$positional_accuracy) &
+                    obs$positional_accuracy <= max_positional_accuracy,
+                  "positional accuracy missing or too coarse")
+}
+```
+
+4.  Computing num of observations, min and max elevation, and 0.5/99.5, 2.5/97.5 and 5/95 percentiles
+
+We are starting with our now cleaned dataset obs, piping it into a bunch of operations and storing it as a new object "ranges"
+
+First we are moving the observations into groups based scientific name. Summarise() takes all the observations within each species group and calculates summary stats. n() counts \# of observations in each species. min() and max() functions record the lowest and highest elevations for each species (very sensitive to outliers!). Then we are calculating our percent quantiles. Why? These different estimates are less sensitive to the outliers/extreme observations that absolute min and max are. So the 2.5-97.5th percentile range, for example, excludes the most extreme 2.5% at each end. By calculating three different quantile ranges, we can see how our elevational ranges change depending on how strict we are for excluding these extreme observations.
+
+The "names = FALSE" just tells R to return only the numerical value instead of also the percentile label it usually includes (just looks cleaner!).
+
+.groups = "drop" tells R to remove the grouping structure that grouped our observations by species (now we have one row per species)
+
+The two lines of code find each column in the dataset whose name starts with "q" (aka all the quantile columns) and rounds their values to one decimal place. Finally, we will arrange the species alphabetically.
+
+```{r}
+ranges <- obs |>
+  group_by(scientific_name) |>
+  summarise(
+    n_obs     = n(),
+    min_elev  = min(elevation),
+    max_elev  = max(elevation),
+    q025_elev = quantile(elevation, 0.025, names = FALSE),
+    q975_elev = quantile(elevation, 0.975, names = FALSE),
+    q05_elev  = quantile(elevation, 0.05,  names = FALSE),
+    q95_elev  = quantile(elevation, 0.95,  names = FALSE),
+    q005_elev = quantile(elevation, 0.005, names = FALSE),
+    q995_elev = quantile(elevation, 0.995, names = FALSE),
+    .groups = "drop"
+  ) |>
+  mutate(across(starts_with("q"), \(x) round(x, 1))) |>
+  arrange(scientific_name)
+```
+
+This chunk saves my new "ranges" dataset as a CSV file and creates the folder where I will save this file. "output_file" already contains the file path where I want to save my csv. We did that at the very beginning.
+
+"showWarnings = FALSE" just tells R to not display a warning if the directory already exits and "recursive = TRUE" allows R to create multiple levels of directories/folders if they don't already exist
+
+"ranges" is the dataframe we want to save and "output_file" is the file path and name where we want to save it, write_csv() just saves it as a csv file.
+
+```{r}
+dir.create(dirname(output_file), showWarnings = FALSE, recursive = TRUE)
+write_csv(ranges, output_file)
+```
+
+Similar set up to the above code, but here we are creating a directory for our log_file aka our file of dropped observations.
+
+Below that bind_rows() takes all of our entries stored in our list of dropped observations and stacks them vertically into one dataframe. We then are creating a new column "species_lost" that identifies if a species was completely lost from my final dataset "ranges". We are essentially checking if a specific species/scientific name is present in the final dataset (using %in%) and it will return TRUE/FALSE values in this species_lost column as a result.
+
+Finally we save our new "dropped" dataframe as a CSV file at the location specified by the path in log_file.
+
+```{r}
+dir.create(dirname(log_file), showWarnings = FALSE, recursive = TRUE)
+dropped <- bind_rows(dropped) |>
+  mutate(species_lost = !scientific_name %in% ranges$scientific_name)
+write_csv(dropped, log_file)
+```
+
+The result here is 138 species we can work with with sample sizes ranging from 1 to 92,221 observations (median 43). 32 of these species have fewer than 10 observations, and thus their percentile limits are close to their min and max.
+
+## Plots: 
+1. Elevational limit estimation comparison. 
+#how should I do this with the different quantile percentages??? which ones do I include on the plot, or should I make multiple plots?
+
+
+2. Changes in upper and lower elevational limits depending on source.

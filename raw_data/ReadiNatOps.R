@@ -159,33 +159,23 @@ Bar_plot2
 
 
 
-#average diff in min, max, and median elevation between the databases - consistent overestimation, etc.? consistent bias...
-
 ####### NEXT TASK ###########
-#NEED TO GO THROUGH ALL THIS CODE, CLEAN IT UP, AND WRITE OUT MY THINKING FOR IT!!
-
-
-
-#working on figuring out the differences in the data between both databases (min, median, max) 
-#and see is there a consistent bias or over/underestimation coming from one database or another...
+#Here I want to see if there is a consistent bias in one database or the other, whether that be overestimation or underestimation 
+#in range limits
 
 head(joined_total)
 
-#find range for each species from iNat and Squam, then 1) compare the min values 2) compare the max values 3) find the median values in each range and compare those
-#
-
+#Making new columns "iNat_range" and "squam_range" for the total range amount by subtracting max from min
 joined_total$iNat_range <- joined_total$max_elevation_iNat - joined_total$min_elevation_iNat
 joined_total$squam_range <- joined_total$max_elevation_squambase - joined_total$min_elevation_squambase
 head(joined_total)
 
-#compare the min columns for each species to one another, count up the number of species where min_inat > min_squam, min_inat < min_squam, and same for maxes,
-#then come up with a percentage for each by dividing by 97
+#For each species I am going to compare the min values and compare the max values
+#In the min_comparison column we will say which min value is lower 
+#In the max_comparison column we will say which max value is higher 
 
-
-
-#Make a new column that contains all the results of the minimum comparisons (greater than, less than, equal to)
-
-
+#The case_when() function evaluates each of these conditional statements, checking if they are TRUE, 
+#and if they are then it will return whats on the RHS of the "~"
 
 joined_total$min_comparison <- case_when(
   joined_total$min_elevation_iNat < joined_total$min_elevation_squambase ~ "iNat lower min",
@@ -198,86 +188,152 @@ joined_total$max_comparison <- case_when(
   joined_total$max_elevation_iNat > joined_total$max_elevation_squambase ~ "iNat higher max",
   joined_total$max_elevation_iNat == joined_total$max_elevation_squambase ~ "same max"
 )
-joined_total
-
+head(joined_total)
 
 #now count how many species fall into each category of the min_comparison column
 
+library(tidyverse)
+
+#The count() function counts the number of entries of each categorical variable within 
+#the min_comparison and max_comparison columns
+#Now I can see the # of species in which the minimum range value was lower in iNat than squambase for example
 count(joined_total, min_comparison)
 count(joined_total, max_comparison)
+#Could also write these lines like this!!
+joined_total %>% count(min_comparison) 
+joined_total %>% count(max_comparison) 
 
-#do I need to run a stat test here to see if we have significant over or under estimation
+#NEW APPROACH: now that I have visualized in general which database has lower min values and higher max values
+#Let's see what the difference is between the iNat min values and Squam min values for each species and 
+#see if this difference is significant
 
-#New way to approach this - find the difference between the inat min and squam min values (same for max),
-#then visualize these in a scatterplot where squambase min is on x and inat min is on the y (see how it varies from a 1:1) line
+#Lets do this 2 ways 1) visualize it 2) stat test 
 
-#this is asking how different are the minimum values coming from each database?
-
-
-joined_total$min_difference <- (joined_total$min_elevation_iNat - joined_total$min_elevation_squambase)
-joined_total$max_difference <- (joined_total$max_elevation_iNat - joined_total$max_elevation_squambase) 
-joined_total  
-
-#so if min_difference > 0 then the minimum for iNat is higher, if min_difference < 0 then the minimum for squam base is higher,
-#if = to 0 then they are the same 
-#same for max_difference
+#1) VISUALIZE IT
+#If we put squambase min values on the x and iNat min values on the y, if they were the same for each species then 
+#they would fall perfectly on a 1:1 line (perfectly linear line)
+#We can plot this linear line, then plot our actual points and see visually what this looks like
 
 library(ggplot2)
 min_scatterplot <- ggplot(joined_total, aes( x = min_elevation_squambase, y = min_elevation_iNat))+
   geom_point()+
   geom_abline(intercept = 0, slope = 1)
+  #+xlim(0, 500)+
+  #ylim(0, 500)
 min_scatterplot
- 
-#doesn't really look like one systematically overestimates or underestimates the minimum (seems to vary randomly)
+
+#Interpreting min_scatterplot:
+#It seems like points are randomly distributed above and below the 1:1 line
+#If points were consistently higher than this line, I think that would indicate that iNat
+#was consistently overestimating minimum range values
+#Even when I zoom in and make the axis limits 0-500, it still seems like points are evenly split on both sides
+#doesn't look like there's any directional bias?
 
 max_scatterplot <- ggplot(joined_total, aes( x = max_elevation_squambase, y = max_elevation_iNat))+
   geom_point()+
   geom_abline(intercept = 0, slope = 1)
 max_scatterplot
 
-#same with maximum values it doesn't really look like there is any systematic over or underestimation
-#Lets run a stat test to double check: 
+#Interpreting max_scatterplot:
+#Still looks like a pretty random distribution to me; no clear directional bias
+#This looks more randomly spread than the min values...
 
-#ALSO -> find the mean or median difference between the min values and between the max values - that'll show on average what the difference is between max values and min values
-#already made columns for that earlier so can easily find that from the code I wrote above 
+#2) STAT TEST:
+#H0 = there is no difference between the iNat and Squam min values; there is no difference between iNat and Squam max values (aka difference = 0)
+#HA = there's a significant difference...
+#To do this I need to add a new column calculating the differences between the min values from each database
+ 
+joined_total$min_difference <- (joined_total$min_elevation_iNat - joined_total$min_elevation_squambase)
+joined_total$max_difference <- (joined_total$max_elevation_iNat - joined_total$max_elevation_squambase) 
+head(joined_total) 
 
-#STAT TEST
-#H0 = there is no significant difference between min values from either database, aka difference = 0 (same for max)
+#We can either run a t-test (data is normal) or a wilcoxon signed rank test (use when data is not normal)
+#to determine if the mean of all these differences is significantly different from zero 
 
-ggplot(joined_total, aes(x = min_difference)) +
+#MIN VALUES
+#TESTING ASSUMPTIONS OF NORMALITY: 
+#There's three ways to test normality, plot a histogram, qqplot, and/or a shapiro-wilkes test
+
+ggplot(joined_total, aes(x = min_difference))+
   geom_histogram()
+#looks kinda normalish??
 
-ggplot(joined_total, aes(sample = min_difference)) +
-  stat_qq() +
+ggplot(joined_total, aes(sample = min_difference))+
+  stat_qq()+
   stat_qq_line()
+#doesn't really looking normal
 
 shapiro.test(joined_total$min_difference)
-
-#all these indicate min values are not normally distributed so use a wilcoxon signed rank test
+#p-value < 0.05 and thus this data is not normally distributed
+#STAT TEST: 
+#so we need to run a wilcoxon signed rank test
+#paired = TRUE tells R that these entries in min_elevation_iNat and min_elevation_squambase
+#are paired by species in the dataframe
 
 wilcox.test(
   joined_total$min_elevation_iNat,
   joined_total$min_elevation_squambase,
   paired = TRUE
 )
+#p > 0.05 and thus there is no significant difference between the min elevations of iNat
+#and min elevations from squambase
 
-#now onto max values
+#MAX VALUES
+#TESTING ASSUMPTIONS OF NORMALITY: 
 
-ggplot(joined_total, aes(x = max_difference)) +
+ggplot(joined_total, aes(max_difference))+
   geom_histogram()
+#pretty normal looking
 
-ggplot(joined_total, aes(sample = max_difference)) +
-  stat_qq() +
+ggplot(joined_total, aes(sample = max_difference))+
+  stat_qq()+
   stat_qq_line()
+#also pretty normal looking
 
 shapiro.test(joined_total$max_difference)
+#p < 0.05 this indicates that the data is non-normal so maybe we run a wilcoxon just in case
+#STAT TEST:
 
-#max values seem to be normally distributed so can run a paired t-test
-
-t.test(
+wilcox.test(
   joined_total$max_elevation_iNat,
-  joined_total$max_elevation_squambase,
+  joined_total$max_elevation_squambase, 
   paired = TRUE
 )
+#p > 0.05, indicating that there is no significant difference between the max values for either database
 
-#both min and max tests indicate there's not a significant difference between the two
+
+#ANOTHER APPROACH:
+#Interested to know the average difference between the min values and between the max values of the databases
+#abs() this is the absolute value function
+joined_total$min_difference <- abs(joined_total$min_difference)
+joined_total$max_difference <- abs(joined_total$max_difference)
+head(joined_total)
+
+#Min values:
+mean_min_diff <- mean(joined_total$min_difference)
+mean_min_diff
+median_min_diff <- median(joined_total$min_difference)
+median_min_diff
+#Mean is 148 and median is 35, not sure if this is considered a large difference? Also not sure if median or mean is more appropriate here?
+
+#Max values:
+mean_max_diff <- mean(joined_total$max_difference)
+mean_max_diff
+median_max_diff <- median(joined_total$max_difference)
+median_max_diff
+#Mean is 434 and median is 305
+
+#So in general the average difference between the maximum values of a species range coming from either database is larger than
+#the minimum values
+
+#QUESTIONS: 
+#1) is there a better way I can separate different tasks I am working on in one script other than using a bunch of ######?
+#2) the easiest way for me to understand my code is the joined_total$column name setup, but I know there is prob 
+#a more efficient way to do this where I don't have to write that every single time...
+#3) still a little confused on picking out what stat tests are appropriate. I have taken a biostats course before but was always a little confused
+#when it got to figuring out what was happening under the hood.
+
+
+
+
+
