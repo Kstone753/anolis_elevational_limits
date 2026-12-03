@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Anolis Elevational Limits – anolis_elevational_limits</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ffab4617c9faea3d3cda282a4ee3b35a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<link href="site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet">
+<script src="site_libs/datatables-binding-0.34.0/datatables.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet">
+<script src="site_libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <div id="quarto-announcement" data-announcement-id="7f9c123e64b5946a0482c9bcbe8b0e3b" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p>How elevational limits change the climates experienced by <em>Anolis</em> lizards</p>
+</div></div>
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Start Here</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./elevational-limits.html" aria-current="page"> 
+<span class="menu-text">Elevational Limits</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./climate-experienced.html"> 
+<span class="menu-text">Changes in Climates Experienced</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Kstone753/anolis_elevational_limits"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#outline" id="toc-outline" class="nav-link active" data-scroll-target="#outline">OUTLINE:</a></li>
+  <li><a href="#todo" id="toc-todo" class="nav-link" data-scroll-target="#todo">ToDo:</a></li>
+  <li><a href="#the-data-sources-squambase-inaturalist" id="toc-the-data-sources-squambase-inaturalist" class="nav-link" data-scroll-target="#the-data-sources-squambase-inaturalist">The Data Sources: Squambase + iNaturalist</a></li>
+  <li><a href="#deriving-elevational-limits-from-inat" id="toc-deriving-elevational-limits-from-inat" class="nav-link" data-scroll-target="#deriving-elevational-limits-from-inat">Deriving Elevational Limits from iNat</a></li>
+  <li><a href="#plots" id="toc-plots" class="nav-link" data-scroll-target="#plots">Plots:</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Anolis Elevational Limits</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="outline" class="level2">
+<h2 class="anchored" data-anchor-id="outline">OUTLINE:</h2>
+<ol type="1">
+<li>Show data sources - Squambase + iNaturalist</li>
+<li>Derive elevational limits from iNat: 1. Obtain elevation for each observation 2. Obtain extreme, 95% and 99% quantile of elevation for elevational limits</li>
+<li>Plots: 1. Elevational limit estimation comparison. 2. Changes in upper and lower elevational limits depending on source.</li>
+</ol>
+</section>
+<section id="todo" class="level2">
+<h2 class="anchored" data-anchor-id="todo">ToDo:</h2>
+<p>-figure out how to show data sources -create plots -organize explanations in a cleaner manner/hide explanations that are specific for me</p>
+</section>
+<section id="the-data-sources-squambase-inaturalist" class="level2">
+<h2 class="anchored" data-anchor-id="the-data-sources-squambase-inaturalist">The Data Sources: Squambase + iNaturalist</h2>
+<p>how am I going to “show” the data sources????</p>
+</section>
+<section id="deriving-elevational-limits-from-inat" class="level2">
+<h2 class="anchored" data-anchor-id="deriving-elevational-limits-from-inat">Deriving Elevational Limits from iNat</h2>
+<p>The goal of these chunks of code are to create a table of per-species elevational limits derived from iNat. This table will include scientific name, number of observations (with a non-missing elevation), minimum and maximum elevation aka the most extreme observations (in m), and percentile elevational limits for each species (2.5/97.5, 5/95, 0.5/99.5).</p>
+<p>NOTE: For species that have only a few observations, the quantiles are not going to be very reliable so it is important to check the num of observations (n_obs) before using those!</p>
+<p>First we specify all the files being created or filtered in. We are inputting our raw data and saving it as input_file, then specifying our resultant cleaned data as output_file, and then saving any changes we made/dropped observations as log_file.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Define input, output and log files</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>input_file  <span class="ot">&lt;-</span> <span class="st">"raw_data/anolis_inat_obs_cleaned.csv"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>output_file <span class="ot">&lt;-</span> <span class="st">"data/inat_elevation_ranges.csv"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>log_file    <span class="ot">&lt;-</span> <span class="st">"data/logs/inat_elevation_ranges_dropped.csv"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>iNat automatically drops observations that are worse than a 300m threshold, so if that is okay then NULL keeps everything. You could assign a different threshold where observations with positional accuracy (m) is worse than this would get dropped.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Set the positional accuracy threshold</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>max_positional_accuracy <span class="ot">&lt;-</span> <span class="cn">NULL</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Here we are reading in our raw data. We are suppressing R’s normal function of telling us the data type assigned to each column with show_col_types = FALSE. With the next code segment, we are specifying that we want the field.sex column to be treated as a character variable (text).</p>
+<p>QUESTION: there’s nothing in field.sex except a bunch of NA’s what is the point of doing this extra step, are we even using this info?</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Read iNaturalist observations</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(input_file, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">field.sex =</span> <span class="fu">col_character</span>()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>This below chunk removes certain observations from the dataset while also keeping a record of what was removed and why. The first line creates an empty list called dropped and the next chunk creates a new function called drop_obs.</p>
+<p>The function takes three arguments, obs = the dataset, keep = a logical condition telling us which observations should be kept (TRUE) or removed (FALSE), and a reason why observations were removed.</p>
+<p>Then we take the observations being removed, summarize them, and save the summary in the “dropped” list.</p>
+<p>“dropped[[reason]] &lt;&lt;-” The entry in the list will be named according to the value of “reason” “obs |&gt; filter(!keep) |&gt;” This pipes in the original dataset “obs” and selects the observations I am dropping “count(scientific_name, name =”no_obs_dropped”) |&gt; Then we are counting how many observations were dropped for each species and naming this count column “n_obs_dropped” “mutate(reason = reason)” Creates a new column called reason and fills every row in that column with the value of the reason argument passed into the function. “obs[keep, ]” This is what the function returns -&gt; we retain only the rows where keep is TRUE</p>
+<p>Overall, this chunk is creating a function that will help to return the cleaned dataset and dropped list (that includes species, removal reason, and counts)</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Define a function that drops observations and logs them</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dropped <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>drop_obs <span class="ot">&lt;-</span> <span class="cf">function</span>(obs, keep, reason) {</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  dropped[[reason]] <span class="ot">&lt;&lt;-</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span>keep) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">count</span>(scientific_name, <span class="at">name =</span> <span class="st">"n_obs_dropped"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">reason =</span> reason)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  obs[keep, ]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Now we are using our new function we just created, inputting the given arguments (obs - aka our dataset, our keep criteria, reason)</p>
+<ol type="1">
+<li>Dropping observations identified only to genus</li>
+</ol>
+<div class="cell">
+<details class="code-fold">
+<summary>Drop observations identified to genus only</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="fu">drop_obs</span>(obs, obs<span class="sc">$</span>scientific_name <span class="sc">!=</span> <span class="st">"Anolis"</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                <span class="st">"identified to genus only"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<ol start="2" type="1">
+<li>Dropping observations with no elevation (remember the drop_obs() function retains the TRUE observations and removes the FALSE observations -&gt; so here we are retaining observations that have an elevation and removing those that don’t)</li>
+</ol>
+<div class="cell">
+<details class="code-fold">
+<summary>Drop observations with no elevation</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="fu">drop_obs</span>(obs, <span class="sc">!</span><span class="fu">is.na</span>(obs<span class="sc">$</span>elevation), <span class="st">"missing elevation"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<ol start="3" type="1">
+<li>Dropping observations with positional accuracy worse than a threshold</li>
+</ol>
+<p>In this if statement, it is basically saying that if max_positional_accuracy has a value then it must execute the code inside the brackets. This if statement is useful because applying the positional accuracy filter here was an optional first step, so if we do apply a max acceptable positional accuracy then R applies this filter. If we don’t, this filter is skipped.</p>
+<p>So if there is a specified max positional accuracy values, observations will only be retained if they have a positional accuracy value and that value is less than or equal to the specified threshold.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Drop observations with coarse positional accuracy</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(max_positional_accuracy)) {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  obs <span class="ot">&lt;-</span> <span class="fu">drop_obs</span>(obs, <span class="sc">!</span><span class="fu">is.na</span>(obs<span class="sc">$</span>positional_accuracy) <span class="sc">&amp;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                    obs<span class="sc">$</span>positional_accuracy <span class="sc">&lt;=</span> max_positional_accuracy,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"positional accuracy missing or too coarse"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<ol start="4" type="1">
+<li>Computing num of observations, min and max elevation, and 0.5/99.5, 2.5/97.5 and 5/95 percentiles</li>
+</ol>
+<p>We are starting with our now cleaned dataset obs, piping it into a bunch of operations and storing it as a new object “ranges”</p>
+<p>First we are moving the observations into groups based scientific name. Summarise() takes all the observations within each species group and calculates summary stats. n() counts # of observations in each species. min() and max() functions record the lowest and highest elevations for each species (very sensitive to outliers!). Then we are calculating our percent quantiles. Why? These different estimates are less sensitive to the outliers/extreme observations that absolute min and max are. So the 2.5-97.5th percentile range, for example, excludes the most extreme 2.5% at each end. By calculating three different quantile ranges, we can see how our elevational ranges change depending on how strict we are for excluding these extreme observations.</p>
+<p>The “names = FALSE” just tells R to return only the numerical value instead of also the percentile label it usually includes (just looks cleaner!).</p>
+<p>.groups = “drop” tells R to remove the grouping structure that grouped our observations by species (now we have one row per species)</p>
+<p>The two lines of code find each column in the dataset whose name starts with “q” (aka all the quantile columns) and rounds their values to one decimal place. Finally, we will arrange the species alphabetically.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Compute elevational limits per species</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ranges <span class="ot">&lt;-</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(scientific_name) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_obs     =</span> <span class="fu">n</span>(),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">min_elev  =</span> <span class="fu">min</span>(elevation),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_elev  =</span> <span class="fu">max</span>(elevation),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">q025_elev =</span> <span class="fu">quantile</span>(elevation, <span class="fl">0.025</span>, <span class="at">names =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">q975_elev =</span> <span class="fu">quantile</span>(elevation, <span class="fl">0.975</span>, <span class="at">names =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">q05_elev  =</span> <span class="fu">quantile</span>(elevation, <span class="fl">0.05</span>,  <span class="at">names =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">q95_elev  =</span> <span class="fu">quantile</span>(elevation, <span class="fl">0.95</span>,  <span class="at">names =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">q005_elev =</span> <span class="fu">quantile</span>(elevation, <span class="fl">0.005</span>, <span class="at">names =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">q995_elev =</span> <span class="fu">quantile</span>(elevation, <span class="fl">0.995</span>, <span class="at">names =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">starts_with</span>(<span class="st">"q"</span>), \(x) <span class="fu">round</span>(x, <span class="dv">1</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(scientific_name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>This chunk saves my new “ranges” dataset as a CSV file and creates the folder where I will save this file. “output_file” already contains the file path where I want to save my csv. We did that at the very beginning.</p>
+<p>“showWarnings = FALSE” just tells R to not display a warning if the directory already exits and “recursive = TRUE” allows R to create multiple levels of directories/folders if they don’t already exist</p>
+<p>“ranges” is the dataframe we want to save and “output_file” is the file path and name where we want to save it, write_csv() just saves it as a csv file.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Save elevational limits</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="do">## Note: This code chunk only runs when run_pipeline is true (see README),</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="do">## as it writes data/inat_elevation_ranges.csv.</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="fu">dirname</span>(output_file), <span class="at">showWarnings =</span> <span class="cn">FALSE</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(ranges, output_file)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Similar set up to the above code, but here we are creating a directory for our log_file aka our file of dropped observations.</p>
+<p>Below that bind_rows() takes all of our entries stored in our list of dropped observations and stacks them vertically into one dataframe. We then are creating a new column “species_lost” that identifies if a species was completely lost from my final dataset “ranges”. We are essentially checking if a specific species/scientific name is present in the final dataset (using %in%) and it will return TRUE/FALSE values in this species_lost column as a result.</p>
+<p>Finally we save our new “dropped” dataframe as a CSV file at the location specified by the path in log_file.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Save the log of dropped observations</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="do">## Note: This code chunk only runs when run_pipeline is true (see README),</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="do">## as it writes data/logs/inat_elevation_ranges_dropped.csv.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="fu">dirname</span>(log_file), <span class="at">showWarnings =</span> <span class="cn">FALSE</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>dropped <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(dropped) <span class="sc">|&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">species_lost =</span> <span class="sc">!</span>scientific_name <span class="sc">%in%</span> ranges<span class="sc">$</span>scientific_name)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(dropped, log_file)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The result here is 138 species we can work with with sample sizes ranging from 1 to 92,221 observations (median 43). 32 of these species have fewer than 10 observations, and thus their percentile limits are close to their min and max.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the iNaturalist elevational limits</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>inat_limits <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(output_file, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>DT<span class="sc">::</span><span class="fu">datatable</span>(inat_limits, <span class="at">rownames =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">options =</span> <span class="fu">list</span>(<span class="at">pageLength =</span> <span class="dv">10</span>, <span class="at">scrollX =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-cdc69670ad212219b5f6" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-cdc69670ad212219b5f6">{"x":{"filter":"none","vertical":false,"data":[["Anolis acutus","Anolis aequatorialis","Anolis aliniger","Anolis allisoni","Anolis alocomyos","Anolis altae","Anolis alvarezdeltoroi","Anolis anisolepis","Anolis apletolepis","Anolis apletophallus","Anolis aquaticus","Anolis argenteolus","Anolis aridius","Anolis auratus","Anolis aurifer","Anolis australis","Anolis baleatus","Anolis barkeri","Anolis binotatus","Anolis biporcatus","Anolis boulengerianus","Anolis brevirostris","Anolis caceresae","Anolis callainus","Anolis capito","Anolis carlliebi","Anolis carolinensis","Anolis carpenteri","Anolis charlesmyersi","Anolis chlorocyanus","Anolis chlorodius","Anolis chrysolepis","Anolis chrysops","Anolis compressicauda","Anolis concolor","Anolis conspersus","Anolis cristatellus","Anolis cupreus","Anolis cuvieri","Anolis cyanostictus","Anolis cymbops","Anolis desiradei","Anolis distichus","Anolis divius","Anolis duellmani","Anolis dunni","Anolis eladioi","Anolis evermanni","Anolis extremus","Anolis fasciatus","Anolis ferreus","Anolis frenatus","Anolis fuscoauratus","Anolis gadovii","Anolis garmani","Anolis gingivinus","Anolis grahami","Anolis gundlachi","Anolis higuey","Anolis hispaniolae","Anolis homolechis","Anolis humilis","Anolis immaculogularis","Anolis insignis","Anolis kemptoni","Anolis krugi","Anolis laeviventris","Anolis leditzigorum","Anolis lemurinus","Anolis limifrons","Anolis lineatopus","Anolis lineatus","Anolis liogaster","Anolis lionotus","Anolis lividus","Anolis lososi","Anolis luteosignifer","Anolis macrinii","Anolis mariarum","Anolis marmoratus","Anolis marsupialis","Anolis maynardii","Anolis megapholidotus","Anolis microlepidotus","Anolis microtus","Anolis monensis","Anolis naufragus","Anolis nebuloides","Anolis nebulosus","Anolis nemonteae","Anolis occultus","Anolis oculatus","Anolis olssoni","Anolis omiltemanus","Anolis opalinus","Anolis ortonii","Anolis osa","Anolis oxylophus","Anolis pachypus","Anolis parvicirculatus","Anolis pentaprion","Anolis peynadoi","Anolis pogus","Anolis polylepis","Anolis poncensis","Anolis prasinorius","Anolis pulchellus","Anolis punctatus","Anolis purpuronectes","Anolis quercorum","Anolis ravifaux","Anolis richteri","Anolis roquet","Anolis rubiginosus","Anolis sabanus","Anolis sacamecatensis","Anolis sagrei","Anolis savagei","Anolis saxatilis","Anolis schiedii","Anolis scriptus","Anolis semilineatus","Anolis smaragdinus","Anolis sminthus","Anolis spilorhipis","Anolis stratulus","Anolis subocularis","Anolis taylori","Anolis terraealtae","Anolis townsendi","Anolis tropidolepis","Anolis unilobatus","Anolis valencienni","Anolis viridius","Anolis websteri","Anolis wilsoni","Anolis woodi","Anolis zapotecorum"],[7,204,11,654,7,10,2,43,5,144,133,178,72,742,1,17,18,22,24,1330,2,21,27,297,761,7,92221,43,117,32,14,255,12,18,88,496,6520,588,135,5,4,10,1432,3,1,27,1,864,248,25,19,58,1557,5,151,609,498,274,120,458,196,818,13,169,19,735,92,3,1004,3017,394,419,1,21,44,1,7,6,555,585,36,32,3,4,6,9,15,3,1978,15,16,189,14,4,105,366,579,499,15,2,70,42,112,765,31,1,480,594,1,52,14,35,545,1,173,1,878,13,17,66,221,46,61,12,11,794,8,86,165,11,97,250,24,69,1,88,55,2],[12,367,791,1,1782,1224,106,1379,1123,21,27,9,41,3,726,12,4,55,9,4,65,5,1565,0,4,1228,-11,19,12,6,11,17,1,101,5,4,1,6,30,42,110,30,0,1489,909,263,1020,4,5,163,35,31,2,322,5,3,4,10,1,0,2,4,17,64,226,8,635,1519,2,6,1,6,2386,49,93,2260,5,652,1081,3,63,2,1563,1580,657,25,344,400,4,705,20,48,8,2227,5,2,7,8,1458,928,8,2,4,8,3,1199,1,16,433,1174,12,2210,8,1340,126,1590,1,1033,34,1209,4,3,3,1218,619,2,2,52,21,88,421,5,5,41,40,18,924,666],[67,2376,1683,569,2677,2109,893,2448,1489,825,1445,543,1220,1909,726,719,772,1133,906,2585,1004,1489,2148,1506,2517,2370,1609,2140,1062,1029,813,342,3,1805,30,9,1010,1588,874,185,1258,138,2038,1489,909,1660,1020,874,252,1183,142,1182,2879,505,1141,127,999,874,185,1418,728,2974,99,1625,2166,896,2161,1876,2246,3042,1006,80,2386,917,282,2260,37,1100,2613,889,2140,8,2227,1945,2109,58,1528,2119,2480,1183,692,809,600,2386,1141,1664,402,1503,2270,1116,1034,990,127,2166,149,1199,599,2260,433,2639,86,3417,652,1340,278,1590,2102,2140,1241,2149,14,1418,22,1978,1516,703,400,510,102,242,2602,1805,616,1189,40,1455,2140,1100],[15.4,530.5,833.5,3,1835.7,1273.7,125.7,1801,1147.3,29,30.3,10,130,7,726,28,12.5,66.59999999999999,9,15,88.5,5.5,1565,1,21,1281.1,3,20,20.8,10.6,11,22,1.5,103.1,5,5,3,15,59.7,47,110,41,1,1489,909,749.9,1020,26,15,202,35,60.5,33,322,9,4,5,117,1,3,6,17,19.7,615,667.5,37,649,1536.9,9,12,5,6,2386,57,93,2260,6.9,652,1563,7,63,2,1567.8,1594.7,798.1,26.6,400,424.2,11,705,45.1,48,15.5,2227,11,14,27,16,1467.8,932.7,9.4,2,7.9,34,3,1199,4,26,433,1429.4,12.3,2233,17.8,1340,126,1590,3,1033,54,1244,4.5,3.5,3.5,1251,658,6,3.6,70.90000000000001,21,88,1180.6,10,7.3,49,40,26,1050,676.8],[67,2068,1577,118.7,2663.2,2109,873.3,2444.3,1488.2,241,1299.3,480,1196,1302,726,719,689.5,958.7,790.4,1378.2,980.5,1256,2148,1042.2,1456,2338.6,341,1327.7,837.3,1029,782.4,342,3,1624.8,30,9,614,1445,708,178,1241.4,138,1136,1489,909,1601.5,1020,860,252,1183,132.1,786.1,1640,505,1103,127,795,698,116.5,930.1,728,1811.8,99,1461,2139,728,1986.2,1876,1445,1229,623.9,71,2386,882,282,2260,37,1045.8,2536.1,798,1205.5,8,2198.7,1932.3,2109,58,1416.4,2057.3,2224.8,1183,662.8,809,573.3,2386,1118.2,1159.9,368,1445,2233.6,1111.3,839.5,974.5,127,2122.1,103.2,1199,522,1150.4,433,2583.3,75.3,3389.8,609,1340,278,1590,294.3,2140,984.6,1842,11,1415.2,20,1978,1416,614,397,510,102,242,2585,1090.5,616,1151,40,1412.1,2140,1089.1],[18.9,1392,876,4,1889.4,1323.4,145.4,1944.1,1171.6,29,99,10,155,12.1,726,44,21,77.3,9,19,112,6,1595.6,1,27,1334.2,5,20.2,27,15.3,11,32,2.1,105.2,5,6,4,28,74,52,110,52,3,1489,909,1102.6,1020,31.1,15,228,35,64,49,322,10,9,6,117,1,8,6,21,22.4,657,1108.9,73,938.5,1554.7,14,16,9,6,2386,65,93,2260,8.9,652,1609,12,232.5,2,1572.7,1609.4,939.2,28.2,456,448.4,14,705,70.2,48,23,2227,21,17.2,27,17,1477.6,937.4,11,2.7,9,58,3,1199,4,42.3,433,1514.6,12.7,2237,23.2,1340,200,1590,4,1033,74,1244,5,7.2,5,1284,697,8,5.2,147,21,88,1222,17,9.5,136.4,40,132,1065.4,687.7],[67,2068,1471,89.40000000000001,2649.4,2109,853.6,2374,1487.4,166.6,1286,289,1168.1,1159.7,726,719,607.1,798.4,687.3,1214,957,1023,2148,694,1355,2307.3,307,1130.6,817,845.3,751.9,244.9,3,1444.6,30,9,556,1301.9,626.3,171,1224.8,138,820,1489,909,1567.9,1020,728,252,1183,122.2,663.3,1322,505,897,127,661,641.8,102.2,694,728,1445,99,1445,2112,699.5,1717,1876,1268.2,1034,433.5,57,2386,847,282,2260,37,991.5,2501,798,1072,8,2170.3,1919.7,2109,58,1304.7,1995.5,2081.1,1183,633.5,809,546.7,2386,1103,983.5,261,1445,2197.2,1106.6,678.8,877,127,1481.6,76.5,1199,522,952.1,433,2496.7,64.5,3356.3,609,1340,278,1590,201.6,2140,728.2,1842,11,1359.8,17,1978,1316,604,394,253,102,242,2444,943.8,616,1136,40,960.1,2140,1078.3],[12.7,367.2,799.5,2,1792.7,1233.9,109.9,1466.2,1127.9,25.3,27,9,72.59999999999999,3.7,726,15.2,5.7,57.3,9,8,69.7,5.1,1565,1,15,1238.6,0,19.2,13.2,6.9,11,17.3,1.1,101.4,5,4,2,11.9,38.7,43,110,32.2,1,1489,909,360.4,1020,20,5,170.8,35,38.7,14,322,5.8,4,5,32.2,1,1,4.9,14.1,17.5,230.3,314.3,20,635,1522.6,2,8,4,6,2386,50.6,93,2260,5.4,652,1563,3,63,2,1564,1582.9,685.2,25.3,355.2,404.8,5,705,25,48,9.5,2227,5,9.800000000000001,11,12.5,1460,928.9,8,2,4,27,3,1199,3,17,433,1233.7,12.1,2214.6,8,1340,126,1590,2,1033,38,1220.4,4,3,3,1224.6,626.8,3,2.3,52,21,88,715.2,6.2,5.5,43.7,40,18,958,668.2],[67,2201,1661.8,163.4,2674.2,2109,889.1,2448,1488.8,499,1352.6,519.1,1220,1732.7,726,719,755.5,1098.1,882.9,1575.5,999.3,1442.4,2148,1238.5,1752.4,2363.7,505,1971.4,1053.9,1029,806.9,342,3,1769,30,9,791.7,1503,850.6,183.6,1254.7,138,1414.6,1489,909,1648.3,1020,874,252,1183,140,1086.2,1917,505,1112.5,127,795,874,179.1,1366,728,2163.8,99,1523.4,2160.6,874,2151.4,1876,1999.6,1510.7,802.4,80,2386,910,282,2260,37,1089.1,2594.1,889,1953.1,8,2221.3,1942.5,2109,58,1505.7,2106.7,2398,1183,686.2,809,594.7,2386,1141,1327.4,400.2,1445,2262.7,1115.1,999.2,987.3,127,2140,139.9,1199,556,1355.1,433,2627.5,83.90000000000001,3411.6,652,1340,278,1590,724.5,2140,1189.7,2049.2,11.9,1418,21.4,1978,1496,698,399.4,510,102,242,2593.8,1290,616,1176.1,40,1455,2140,1097.8]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>scientific_name<\/th>\n      <th>n_obs<\/th>\n      <th>min_elev<\/th>\n      <th>max_elev<\/th>\n      <th>q025_elev<\/th>\n      <th>q975_elev<\/th>\n      <th>q05_elev<\/th>\n      <th>q95_elev<\/th>\n      <th>q005_elev<\/th>\n      <th>q995_elev<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"scrollX":true,"columnDefs":[{"className":"dt-right","targets":[1,2,3,4,5,6,7,8,9]},{"name":"scientific_name","targets":0},{"name":"n_obs","targets":1},{"name":"min_elev","targets":2},{"name":"max_elev","targets":3},{"name":"q025_elev","targets":4},{"name":"q975_elev","targets":5},{"name":"q05_elev","targets":6},{"name":"q95_elev","targets":7},{"name":"q005_elev","targets":8},{"name":"q995_elev","targets":9}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+</section>
+<section id="plots" class="level2">
+<h2 class="anchored" data-anchor-id="plots">Plots:</h2>
+<ol type="1">
+<li>Elevational limit estimation comparison. #how should I do this with the different quantile percentages??? which ones do I include on the plot, or should I make multiple plots?</li>
+</ol>
+<div class="cell">
+<details class="code-fold">
+<summary>Load the elevational limits of every source</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># limits of every source for each species with a range, after the corrections</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># in climate-experienced.qmd (min = max -&gt; min = 0 m;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># max &lt; 100 m -&gt; max = 100 m); one row per species x source</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>limit_sources <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"squambase"</span>, <span class="st">"poe"</span>, <span class="st">"inat_min_max"</span>, <span class="st">"inat_99"</span>, <span class="st">"inat_95"</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"inat_90"</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>source_colors <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">squambase =</span> <span class="st">"#257de0"</span>, <span class="at">poe =</span> <span class="st">"#f47230"</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>                   <span class="at">inat_min_max =</span> <span class="st">"#00b894"</span>, <span class="at">inat_99 =</span> <span class="st">"#f2a600"</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>                   <span class="at">inat_95 =</span> <span class="st">"#ee7fac"</span>, <span class="at">inat_90 =</span> <span class="st">"#008a17"</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co"># every source is compared with the expert database (Poe)</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>reference_source <span class="ot">&lt;-</span> <span class="st">"poe"</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>limits <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/anolis_bio_temperature_summaries.csv"</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>                   <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(bio_var <span class="sc">==</span> <span class="st">"bio1"</span>, elev_limit_source <span class="sc">%in%</span> limit_sources,</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>         <span class="sc">!</span><span class="fu">is.na</span>(elev_max)) <span class="sc">|&gt;</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(binomial, elev_limit_source, elev_min, elev_max) <span class="sc">|&gt;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">elev_limit_source =</span> <span class="fu">factor</span>(elev_limit_source, <span class="at">levels =</span> limit_sources))</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="co"># limits of each source next to the reference limits of the same species</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>limits_long <span class="ot">&lt;-</span> limits <span class="sc">|&gt;</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(elev_min, elev_max), <span class="at">names_to =</span> <span class="st">"limit"</span>, <span class="at">values_to =</span> <span class="st">"elev"</span>)</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>limits_vs_ref <span class="ot">&lt;-</span> limits_long <span class="sc">|&gt;</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(elev_limit_source <span class="sc">!=</span> reference_source) <span class="sc">|&gt;</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(limits_long <span class="sc">|&gt;</span></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>               <span class="fu">filter</span>(elev_limit_source <span class="sc">==</span> reference_source) <span class="sc">|&gt;</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>               <span class="fu">select</span>(binomial, limit, <span class="at">reference =</span> elev),</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>             <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"binomial"</span>, <span class="st">"limit"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">limit =</span> <span class="fu">factor</span>(limit, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"elev_min"</span>, <span class="st">"elev_max"</span>),</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Lower limit"</span>, <span class="st">"Upper limit"</span>)),</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>         <span class="at">elev_limit_source =</span> <span class="fu">droplevels</span>(elev_limit_source))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Plot the elevational limits of each source against Poe</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(limits_vs_ref, <span class="fu">aes</span>(<span class="at">x =</span> reference, <span class="at">y =</span> elev,</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>                          <span class="at">color =</span> elev_limit_source)) <span class="sc">+</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">slope =</span> <span class="dv">1</span>, <span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"grey60"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">1.5</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(limit <span class="sc">~</span> elev_limit_source) <span class="sc">+</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> source_colors, <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Poe limit (m)"</span>, <span class="at">y =</span> <span class="st">"Limit from each source (m)"</span>) <span class="sc">+</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="elevational-limits_files/figure-html/plot-limits-vs-reference-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="elevational-limits_files/figure-html/plot-limits-vs-reference-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="3500"></a></p>
+</figure>
+</div>
+</div>
+</div>
+<ol start="2" type="1">
+<li>Changes in upper and lower elevational limits depending on source.</li>
+</ol>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Plot how the lower and upper limits shift with the source</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>limits_vs_ref <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">shift =</span> elev <span class="sc">-</span> reference) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> shift, <span class="at">y =</span> <span class="fu">fct_rev</span>(elev_limit_source),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">color =</span> elev_limit_source)) <span class="sc">+</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"grey60"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">height =</span> <span class="fl">0.2</span>, <span class="at">size =</span> <span class="fl">1.2</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="cn">NA</span>, <span class="at">color =</span> <span class="st">"grey20"</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>, <span class="at">width =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> limit) <span class="sc">+</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> source_colors, <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Limit from each source minus Poe limit (m)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="elevational-limits_files/figure-html/plot-limit-shifts-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="elevational-limits_files/figure-html/plot-limit-shifts-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="2800"></a></p>
+</figure>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
