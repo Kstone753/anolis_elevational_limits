@@ -1,0 +1,899 @@
+---
+title: "Changes in Climates Experienced"
+format:
+  html:
+    code-fold: true
+    fig-dpi: 300
+editor: visual
+params:
+  # set to true to rebuild data/ (see README, "Rebuilding the data")
+  run_pipeline: false
+---
+
+```{r r-setup}
+#| code-summary: "R setup: packages and raw data files"
+
+library(tidyverse)
+library(terra)
+library(rnaturalearth)
+library(geodata)
+
+# large raw inputs, not in the repository: put them (or symlinks to them) in
+# raw_data/, see PROCESSING.md, "Getting the raw data"
+gard_file     <- "raw_data/gard/Gard_1_7_ranges.shp"   # GARD 1.7, manual download
+squam_file    <- "raw_data/squamBase.csv"              # SquamBase 1.0, manual download
+bio_dir       <- "raw_data/climate/wc2.1_2.5m"         # WorldClim 2.1, downloaded below
+elev_raw_file <- file.path(bio_dir, "wc2.1_2.5m_elev.tif")
+elev_file     <- "raw_data/elev_masked.tif"            # elevation masked to land, built below
+ne_dir        <- "raw_data/natural_earth"              # Natural Earth, downloaded on demand
+
+# stop with a helpful message if an input is missing
+require_files <- function(...) {
+  files <- c(...)
+  missing <- files[!file.exists(files)]
+  if (length(missing) > 0) {
+    stop("Missing input file(s):\n  ", paste(missing, collapse = "\n  "),
+         "\nSee PROCESSING.md, \"Getting the raw data\"", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+```
+
+## Outline:
+
+1.  Show data sources -\> GARD ID database.
+2.  Obtain additional data -\> WorldClim BIO variables.
+3.  Clean GARD ID database -\> Remove ocean areas etc.
+4.  Calculate BIO variables across range and within elevational limits.
+5.  Plots:
+  a.  Example of changes in ranges based on elevational boundaries -\> Use two extremes, one that doesn't change much, one that changes a lot like an Andean anole.
+  b.  Changes in mean, min, max of each BIO variable.
+  c.  Ranking of which variable changes the most.
+  d.  Ranking of which species changes the most by each variable.
+  e.  For important variables -\> Plot the $\Delta$ BIO 6 \~ $\Delta$ Elev change.
+
+## Showing Data Sources
+
+## Obtaining Additional Data: WorldClim BIO variables
+
+```{r download-worldclim, eval = params$run_pipeline}
+#| code-summary: "Download WorldClim 2.1 BIO variables and elevation"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it downloads ~0.6 GB of WorldClim rasters to raw_data/climate/.
+
+# existing files are never downloaded again
+options(timeout = max(3600, getOption("timeout")))   # the BIO zip is large
+bio_files <- file.path(bio_dir, sprintf("wc2.1_2.5m_bio_%d.tif", 1:11))
+if (!all(file.exists(bio_files))) {
+  worldclim_global(var = "bio", res = 2.5, path = "raw_data")
+}
+if (!file.exists(elev_raw_file)) {
+  worldclim_global(var = "elev", res = 2.5, path = "raw_data")
+}
+```
+
+```{r build-elev-masked, eval = params$run_pipeline}
+#| code-summary: "Mask the WorldClim elevation to land (Natural Earth 1:10m land minus lakes)"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the WorldClim elevation in raw_data/ and writes
+## raw_data/elev_masked.tif.
+
+if (!file.exists(elev_file)) {
+  dir.create(ne_dir, showWarnings = FALSE, recursive = TRUE)
+  for (type in c("land", "lakes")) {
+    if (!file.exists(file.path(ne_dir, paste0("ne_10m_", type, ".gpkg")))) {
+      ne_download(scale = 10, type = type, category = "physical",
+                  destdir = ne_dir, load = FALSE)
+    }
+  }
+  land  <- vect(file.path(ne_dir, "ne_10m_land.gpkg"))  |> aggregate()
+  lakes <- vect(file.path(ne_dir, "ne_10m_lakes.gpkg")) |> aggregate()
+  land  <- erase(land, lakes)
+  writeRaster(mask(rast(elev_raw_file), land), elev_file, overwrite = FALSE)
+}
+```
+
+```{r check-manual-inputs, eval = params$run_pipeline}
+#| code-summary: "Check the inputs that have to be downloaded by hand"
+
+## Note: This code chunk only runs when run_pipeline is true (see README).
+
+# GARD 1.7 (~860 MB): Zenodo https://zenodo.org/records/6499637 or Dryad
+#   doi:10.5061/dryad.9cnp5hqmb; put all Gard_1_7_ranges.* files in raw_data/gard/
+# SquamBase 1.0 (Meiri 2024): Dryad doi:10.5061/dryad.76hdr7t3b; save the
+#   species-trait sheet as CSV to raw_data/squamBase.csv
+require_files(gard_file, squam_file, elev_file,
+              file.path(bio_dir, sprintf("wc2.1_2.5m_bio_%d.tif", 1:11)))
+```
+
+#################################################### 
+
+## Cleaning GARD ID database
+
+Goal: Here we are removing water bodies from the geographic range of Anolis species (using GARD 1.7 range maps).
+
+Notes: In this step of the process we are simply excluding parts of species' ranges that include water bodies, these ranges are not YET being modified for elevation (this is a future step). Also, the GARD file is a read-only file.
+
+GARD -\> global assessment for reptile distributions. Each polygon within this file is a geographic shape representing a range area for a species.
+
+These steps require the 'terra' and 'rnaturalearth' packages. We are also specifying out input, output, and log file. Remember the log file contains a lost of all the dropped/excluded observations. dir.create() creates the directory/folder specified by ne_dir (like in the elevational limits code)
+
+```{r setup-ranges-files, eval = params$run_pipeline}
+#| code-summary: "Set up files for removing water from ranges"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the GARD 1.7 range maps in raw_data/, which are not in the
+## repository. The output of this step is saved in data/anolis_ranges.gpkg.
+
+library(terra)
+library(rnaturalearth)
+
+output_file <- "data/anolis_ranges.gpkg"
+log_file    <- "data/logs/anolis_ranges_dropped.csv"
+
+require_files(gard_file)
+dir.create(ne_dir, showWarnings = FALSE, recursive = TRUE)
+```
+
+Next we want to pull only the ranges for Anolis species from GARD.
+
+First we use the vect() function which reads spatial vector data, like polygons, and define a new object anolis where this data will be stored. We are reading in our GARD dataset and using a SQL query (used to obtain specific info from databases).
+
+SQL query: SELECT \* means to retrieve all columns where \* means everything. We are getting all columns from Gard_1_7_ranges. WHERE binomial LIKE 'Anolis %' is a condition where we only retrieve data who bionomial field begins with Anolis (% means whatever characters are after Anolis don't matter)
+
+After isolating only the Anolis genus (429 species), we used the makeValid() function to repair invalid spatial geometries. Apparently these polygons representing the ranges must follow specific geometric rules like having connected edges, boundaries can't cross themselves, etc. makeValid() will attempt to correct any of these errors. woah, How does it do this without making substantial changes????
+
+Next within the anolis dataset, we are renaming a column. names() returns all the names of all the columns in anolis, then \[names(anolis) == area\] checks which of these columns names is called or equal to "area" -\> giving us TRUE or FALSE for each column. The column that returns TRUE aka the "area" column will be renamed gard_area_km2 -\> this is the original unmodified polygon from GARD.
+
+Finally we print the number of anolis species that were imported from GARD with the message() function.
+
+```{r read-gard-anolis, eval = params$run_pipeline}
+#| code-summary: "Read Anolis ranges from GARD"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the GARD 1.7 range maps in raw_data/, which are not in the
+## repository. The output of this step is saved in data/anolis_ranges.gpkg.
+#Obtaining Anolis ranges from GARD
+
+anolis <- vect(
+  gard_file,
+  query = "SELECT * FROM Gard_1_7_ranges WHERE binomial LIKE 'Anolis %'"
+)
+anolis <- makeValid(anolis)   # a few GARD polygons are invalid (5 polygons)
+names(anolis)[names(anolis) == "area"] <- "gard_area_km2"
+message(nrow(anolis), " Anolis species read from GARD")
+```
+
+Next up is deriving the land polygons without lakes (Natural Earth, 1:10m) -\> are we going to essentially lay the GARD ranges on top of the land polygons to determine which parts of these ranges are land vs water??? what does this "(Natural Earth, 1:10m)" mean exactly?
+
+Here we are creating a function, with one argument, called 'load_ne'. The "type" that we put as the argument into load_ne could be "land" or "ocean" depending on which Natural Earth dataset we want to work with. Then we build a path to the file we want to load and save it as path. paste0() combines text together without spaces. file.path() combines the directory (left) and filename (right) into a complete file path -\> essentially telling R where our ne file should be located. Then, using an if statement, we are checking whether the file already exists at the path we just created. If it does not then we are saying to download the ne file on the 1:10 million scale (scale = 10), the specific dataset specified by the function input (type = type), in the physical geography category, load = FALSE prevents the function from automatically loading the dataset -\> why is that useful???
+
+Remember vect() reads in spatial data, so vect(path) is just reading in the ne spatial data we just obtained.
+
+```{r define-load-ne, eval = params$run_pipeline}
+#| code-summary: "Define a function that loads Natural Earth layers"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the GARD 1.7 range maps in raw_data/, which are not in the
+## repository. The output of this step is saved in data/anolis_ranges.gpkg.
+load_ne <- function(type) {
+  path <- file.path(ne_dir, paste0("ne_10m_", type, ".gpkg"))
+  if (!file.exists(path)) {
+    ne_download(scale = 10, type = type, category = "physical",
+                destdir = ne_dir, load = FALSE)
+  }
+  vect(path)
+}
+```
+
+This first line is creating a geographic boundary called 'region' for the Anolis data. ext() gets the geographic bounding box of all the Anolis polygons (min and max longitude & latitude) and +1 expands the bounding box by one degree in every direction. How do we know to expand it by 1 degree? Why do we expand it by one degree? Is this a common convention???
+
+The second line is using our new function load_ne() to load in the land data from Natural Earth but processing it 1. trimming the spatial data to the extent defined by Anolis regions only 2. makeValid() repairs any invalid geometries 3. aggregate() combines adjacent polygons that share the same attributes into larger features (why do we do this???). Finally after processing the "land" ne data we are storing it an object termed 'land'.
+
+Then we process the "lakes" data in the same exact way. Finally, we resave our "land" data after using the erase() function to remove the lake areas from the land polygons.
+
+```{r build-land-mask, eval = params$run_pipeline}
+#| code-summary: "Build land polygons without lakes"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the GARD 1.7 range maps in raw_data/, which are not in the
+## repository. The output of this step is saved in data/anolis_ranges.gpkg.
+region <- ext(anolis) + 1   # degrees of margin around all Anolis ranges
+land  <- load_ne("land")  |> crop(region) |> makeValid() |> aggregate()
+lakes <- load_ne("lakes") |> crop(region) |> makeValid() |> aggregate()
+land  <- erase(land, lakes)
+```
+
+I dont understand these comments -\> didn't we just remove the water features from the land??? also in the last block of code I thought we already cropped the land features to the anolis range, why do we do that again??? \# land is a single dissolved polygon, so cropping keeps one feature per \# species and only the GARD attributes
+
+In that last block, we created our natural earth land polygons, with lakes removed, but now we need to apply this or remove water from each anole range. This first line keeps the portions of the Anolis polygons that overlap with the land layer.
+
+The next line removes any species from anolis_land whose geographic range contain no land after cropping aka is "empty." Finally, we are creating a new column in anolis_land called 'land_area_km2" where the rows contain the calculated area of each Anolis distribution polygon in km2 (expanse() calculates area of spatial features).
+
+```{r clip-ranges-to-land, eval = params$run_pipeline}
+#| code-summary: "Remove water from each range"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the GARD 1.7 range maps in raw_data/, which are not in the
+## repository. The output of this step is saved in data/anolis_ranges.gpkg.
+anolis_land <- crop(anolis, land)
+anolis_land <- anolis_land[!is.empty(anolis_land)]
+anolis_land$land_area_km2 <- expanse(anolis_land, unit = "km")
+```
+
+Overall, this chunk is keeping track of which species were removed during the water-removal process (meaning no land polygon was left and thus they were empty) and saving this as a list in a log file.
+
+First we create an object 'lost' that contains the names of species that appear in the original GARD dataset (anolis) but not in the new, cleaned dataset (anolis_land) and it does this using setdiff(x,y) which returns the values that appear in x but not in y (just comparing the two name columns from each dataset).
+
+Then we check the length of our new object lost, to see how many species exist in that object and thus were dropped and we are checking if that number is greater than zero. If at least one species was removed, then a message is printed that contains the names of each of the dropped/lost species. If no species were lost, R will skip this message line.
+
+The next chunk creates a directory for our log file (this is similar to the directory-creation code used in previous scripts). Then we create a dataframe that saves the name of each dropped species along with its reason for being dropped (which in this case is that the range was entirely over water -\> thus because the reason is the same for each species, we repeat this reason for the length of the lost object or aka each dropped species). Then we save the dataframe as a .csv file to the correct location, log_file.
+
+Dropped species with no land left: **3 species** (*A. altavelensis*, *A. desechensis*, *A. kahouannensis*), all on islets missing from the 1:10m land polygons.
+
+```{r log-dropped-ranges, eval = params$run_pipeline}
+#| code-summary: "Log species with no land left"
+
+## Note: This code chunk only runs when run_pipeline is true (see README),
+## as it writes data/logs/anolis_ranges_dropped.csv.
+lost <- setdiff(anolis$binomial, anolis_land$binomial)
+if (length(lost) > 0) {
+  message("No land left for: ", paste(lost, collapse = ", "))
+}
+dir.create(dirname(log_file), showWarnings = FALSE, recursive = TRUE)
+write.csv(
+  data.frame(binomial = lost,
+             reason = rep("range entirely over water in Natural Earth 1:10m land",
+                          length(lost))),
+  log_file, row.names = FALSE
+)
+```
+
+Here we are further organizing and subsetting the dataframe. Remember to subset a dataframe we use \[ , \] where rows are before the comma and columns are after. Thus, this chunk is telling us to 1) sort the rows of species names column alphabetically using the order() function and 2) only selecting specific columns from the original anolis_land dataframe to include in the final anolis_land dataframe (only 6 columns).
+
+```{r select-range-columns, eval = params$run_pipeline}
+#| code-summary: "Sort species and select columns"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the GARD 1.7 range maps in raw_data/, which are not in the
+## repository. The output of this step is saved in data/anolis_ranges.gpkg.
+anolis_land <- anolis_land[order(anolis_land$binomial),
+                           c("binomial", "TaxonID", "group", "family",
+                             "gard_area_km2", "land_area_km2")]
+```
+
+Here we are saving our spatial dataset (anolis_land) to our output_file using the writeVector() function (which writes spatial vector data to a file). Then we are printing a message of how many species ended up being saved in this final output file aka how many species we were able to get land polygons for.
+
+```{r save-ranges, eval = params$run_pipeline}
+#| code-summary: "Save the ranges without water"
+
+## Note: This code chunk only runs when run_pipeline is true (see README),
+## as it writes data/anolis_ranges.gpkg.
+writeVector(anolis_land, output_file, overwrite = TRUE)
+message("Wrote ", nrow(anolis_land), " species to ", output_file)
+```
+
+Result: **426 species**. Most ranges keep nearly all their area (median 99.9%), but some small-island species lose most of it to the coarse coastline (e.g. *A. fairchildi* keeps 8%, *A. nubilus* 16%).
+
+The output here is a dataframe that contains one range polygon per species with 6 columns: binomial, TaxonID, group, family, gard_area_km2 (the original GARD polygon), and land_area_km2 (our new area after removing water bodies).
+
+###############################################################
+
+## Calculate BIO variables across range and within elevational limits.
+
+should I also be calculating BIO variables before and after integrating elevation limits to show the significance of the integration??? 
+
+##Elevational Limits Per Species and Source - Step #3 in the PROCESSING.md file 
+
+The next step is extracting climate variables, specifically the WorldClim 2.1 temperature BIO variables (BIO1-BIO11), from the range of each Anolis species. We will be doing this for the "before" and the "after" meaning the original range of the Anolis species (note restricted by elevation) and the new processed range that is restricted by elevational limits. 
+
+from processing.md -> "A 2.5' cell belongs to a range if its centre falls inside the (water-free)
+range polygon. Within each range, cells are kept when their mean elevation
+lies within the limits of the source" -> what about the cells that are only halfway in the range polygon? do those get split or just excluded?
+
+We have a few different sources in terms of elevational limits here. The first is none meaning this encompasses the entire range of an anolis species (no elevational restriction). The second is the minimum and maximum elevational limits derived from squambase. Finally we have a couple of elevational limit ranges that we extracted from iNat, the minimum and maximum (lowest and highest extremems), the 0.5th/99.5th percentiles, 2.5th/97.5th percentiles, and ifnally the 5th/95th percentiles. 
+
+```{r limit-sources-list}
+#| code-summary: "Sources of elevational limits"
+# Sources of Elevational Limits: 
+#   none           no elevational restriction (whole range)
+#   squambase      SquamBase minimum / maximum elevation
+#   poe            Poe (2025) minimum / maximum elevation
+#   inat_min_max   lowest / highest iNaturalist observation
+#   inat_99        0.5th / 99.5th percentiles of iNaturalist observations
+#   inat_95        2.5th / 97.5th percentiles
+#   inat_90        5th / 95th percentiles
+```
+
+The output of this document is saved in data as anolis_bio_temperature_summaries csv file with one row per species and columns including: 
+```{r output-columns-list}
+#| code-summary: "Columns of the output file"
+#   binomial, TaxonID
+#   elev_limit_source
+#   elev_min, elev_max   limits used, in m (after the corrections below;
+#                        NA for "none")
+#   n_cells              cells summarised; 0 = limits exist but no cell of the
+#                        range falls within them; NA = species has no limits
+#                        from this source
+#   bio_var              bio1 ... bio11
+#   mean, min, max, sd   across cells (NA when n_cells is 0 or NA; sd is NA
+#                        when n_cells is 1)
+```
+
+question -> will this dataframe contain multiple elevational limit sources for one species (and thus multiple rows have the same species name)? also the mean,min,max,sd across cells I am confused what values are being used to calculate these - is there a bio_var for each cell and we have to take the mean of all the cells within a range...?
+
+Most of the BIO variable units are in degrees C except bio3 (isothermality) which is a % and bio4 (temperature seasonality) which is SD x 100.
+Also, any species that were dropped are yet again saved as a list to the logs: this includes species with elevational limits that have no range and species x source combos with no cells in the limits from the source. 
+
+First call our packages and define our files. The squam_file, elev_file, and bio_dir were defined in the setup chunk at the top of this page, while the anolis_ranges are uploaded and called ranges_file and the inat_elevation_ranges are uploaded and now called inat_file.
+```{r setup-climate-files}
+#| code-summary: "Set up files for the climate summaries"
+library(terra)
+library(tidyverse)
+
+ranges_file <- "data/anolis_ranges.gpkg"
+inat_file   <- "data/inat_elevation_ranges.csv"
+poe_file    <- "raw_data/poe_anolis_elevation_ranges.csv"
+output_file <- "data/anolis_bio_temperature_summaries.csv"
+log_file    <- "data/logs/climate_summaries_dropped.csv"
+``` 
+
+The next thing we are going to setup is a "lookup list" for the four different methods of deriving elevational limits from iNat. 
+
+By saying 'inat_sources <- list()' we are creating a list with four components where each component is a different way of defining a species' elevational limits. Within each component we are telling R to extract a 2-element character vector, the lower elevation and upper elevation according to that definition and we are extracting this from the dataframe of inat elevation limits that we created earlier. 
+```{r define-inat-sources}
+#| code-summary: "Define the iNaturalist limit sources"
+#iNat limit sources: name = c(lower column, upper column) in inat_file
+inat_sources <- list(
+  inat_min_max = c("min_elev",  "max_elev"),
+  inat_99      = c("q005_elev", "q995_elev"),
+  inat_95      = c("q025_elev", "q975_elev"),
+  inat_90      = c("q05_elev",  "q95_elev")
+)
+```
+
+question/checkpoint -> just to make sure I am understanding the corrections, if the minimum elevation limit is the same as the max limit for a species, say both the min and max are at 15m, then we automatically set the minimum to 0m -> didn't we talk about how there are arboreal anole species though???; Then if the maximum is less than 100m then we set the max at 100m, why do we do this? how can we make this assumption accurately???
+
+'correct_limits <- TRUE' applies both of these correction rules to all of the mins and maxs derived from each source, so that they are all processed/corrected in the same ways.
+
+paste0() creates a character vector of the bio variable names, bio1, bio2, bio3 etc and we are naming this vector bio_vars.
+
+Next, we used require_files() to check if every listed file in () exists. It will stop the script early with an error message if any of these is missing. The file.path() within this chunk simply calls our WorldClim data and joins them with the rest of the necessary files. 
+
+Last, we are created a vector called 'sources' that contains all the possible sources for elevational limits aka all the possible elevation-filtering scenarios that should be evaluated for each Anolis species: "none" aka original range unrestricted by elevational limits, range restricted by squambase limits, and then the four definitions of range restricted by iNat limits. 
+
+```{r define-options, eval = params$run_pipeline}
+#| code-summary: "Set corrections, BIO variables and sources"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs SquamBase and the WorldClim rasters in raw_data/, which are not in
+## the repository. The output of this step is saved in
+## data/anolis_bio_temperature_summaries.csv.
+# corrections from lizard-global-biogeo/raw_data/process-squambase.R, applied
+# to every source: min = max -> min = 0 m; max < 100 m -> max = 100 m
+correct_limits <- TRUE
+
+bio_vars <- paste0("bio", 1:11)
+
+require_files(ranges_file, inat_file, poe_file, squam_file, elev_file,
+              file.path(bio_dir, sprintf("wc2.1_2.5m_bio_%d.tif", 1:11)))
+
+sources  <- c("none", "squambase", "poe", names(inat_sources))
+```
+
+---- elevational limits, one row per species x source ---------------------
+
+We first load the spatial range polygons of the Anolis species as a SpatVector object. Then the as.data.frame() function converts 'ranges' into a normal R data frame called 'species' and strips away the spatial polygon coordinates. We then further subset this dataframe to only include two columns, the scientific name ("binomial") and the TaxonID of each species.
+
+The next chunk of code, in summary, reads the squam_file, filters it down to only Anolis lizards, and creates our new squam_all dataframe from subsetting specific columns from the squam_file and renaming them.So we are first reading in the squam_file as a .csv file and 'check.names = FALSE' keeps the original column headers intact, preserving spaces and (). Then we are piping the squam_file into the next line of code which uses the filter() and str_detect() functions to only keep rows where the scientific name starts with Anolis (subsetting the data). Then we are building our new squam_all dataframe from certain specified columns from the squam_file. We are only including 4 columns: 1) scientific name: this column is renaming the binomial species name column to 'squam_name' 2) GARD id: this renames the column gard_id and converts any strings that are empty for GARD id into NA values 3) renames minimum elevation (m) to 'elev_min" 4) renames maximum elevation (m) to 'elev_max'. 
+
+In the next chunk we are piping in the squam_all dataset we just created and first filtering it further to create the final result 'squam'. The second line uses the filter() function to remove rows where there is no gard_id or no elevational maximum. The inner_join() function in the next line joins 'squam_all' to the 'species' table we created in the second line of this larger chunk of code. It joins them by matching gard_id to TaxonID (if those are the smae then the species is the same) and thus from this line only Anolis species present in both 'squam_all' and 'species' are kept. Lastly, define our four columns: 1) binomial from the species dataset (aka scientific name) 2) here we are saying that for each of these species the limit source is squambase (a constant for every row) 3) elev_min and 4) elev_max. Notice that gard_id and TaxonID were dropped from the final squam dataframe, they were only used to join the 'species' and 'squam_all' dataframes.
+
+question -> why do we also not filter out those that might not have an elevational minimum???? we only filtered out if they didn't have a maximum...
+-also where are we logging the species that drop out during these chunks of code (that dont make it into the final dataset)
+```{r read-squambase-limits, eval = params$run_pipeline}
+#| code-summary: "Read SquamBase elevational limits"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs SquamBase and the WorldClim rasters in raw_data/, which are not in
+## the repository. The output of this step is saved in
+## data/anolis_bio_temperature_summaries.csv.
+ranges <- vect(ranges_file)
+species <- as.data.frame(ranges)[, c("binomial", "TaxonID")]
+
+squam_all <- read.csv(squam_file, check.names = FALSE) |>
+  filter(str_detect(`Species name (Binomial)`, "^Anolis ")) |>
+  transmute(squam_name = `Species name (Binomial)`,
+            gard_id    = na_if(`GARD id`, ""),
+            elev_min   = `Minimum elevation (m)`,
+            elev_max   = `Maximum elevation (m)`)
+
+squam <- squam_all |>
+  filter(!is.na(gard_id), !is.na(elev_max)) |>
+  inner_join(species, by = c("gard_id" = "TaxonID")) |>   # match by GARD id
+  transmute(binomial, elev_limit_source = "squambase", elev_min, elev_max)
+```
+
+```{r read-poe-limits, eval = params$run_pipeline}
+#| code-summary: "Read Poe elevational limits"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs SquamBase and the WorldClim rasters in raw_data/, which are not in
+## the repository. The output of this step is saved in
+## data/anolis_bio_temperature_summaries.csv.
+
+# Poe lists the same species names as SquamBase but has no GARD id, so it is
+# matched by name (matching through the SquamBase GARD ids gives the same
+# species)
+poe_all <- read_csv(poe_file, show_col_types = FALSE) |>
+  transmute(binomial = `Species name (Binomial)`,
+            elev_min = `Minimum elevation (m)`,
+            elev_max = `Maximum elevation (m)`)
+
+poe <- poe_all |>
+  filter(!is.na(elev_max)) |>
+  semi_join(species, by = "binomial") |>
+  transmute(binomial, elev_limit_source = "poe", elev_min, elev_max)
+```
+
+First we need to read in and reshape the iNaturalist data. We are reading in inat_file as a csv file and renaming it 'inat_raw'. Then in the second line we are looping over all four methods of determining elevation limits in inat_sources (inat_min_max, inat_99, inat_95, inat_90 that we created earlier). imap() is a function that iterates through a list, applying the same operation to each element of that list. The function takes two arguments, cols -> the contents of the current element in inat_sources aka the two columns, and src -> the name of the current element in inat_sources aka the name of the current elevation-limit definition. Its essentially going through each of the four elevation-limit definitions and extracting the corresponding minimum and maximum elevation columns from the iNat dataset. Then we are creating a dataset: 1) renaming scientific_name column to binomial from inat_raw 2) creating a new column called elev_limit_source and setting its value equal to src -> this is the name of the current elevation-limit definition from inat so like inat_99 for example 3) creating a elev_min column and 4) elev_max column that extracts the min and max values for that elevation-limit definition. 
+
+Then we are combining the four iNat datasets by "binomial" aka scientific species name. bind_rows() stacks the datasets vertically so we'd have say four separate rows all with Anolis A but each row has the min and max values from a different elevational limit definition for the same species. Then we use semi_join() so that only the species that are both in the 'inat' and 'species' datasets are included in the final inat dataframe (that way our inat elevation data only includes species that we have a geographic range for). 
+
+In the next chunk we are combining squambase and inat data into one 'limits' dataset. Both 'squam' and 'inat' that we just built have the same four columns: binomial, elev_limit_source, elev_min, and elev_max so we can easily stack them. The 'limits' dataset can contain up to five rows per same species, a squambase row and possibly four inat rows. Then because we previously defined correct_limits <- as TRUE, both the corrections will be applied to every row in this 'limits' datset. 
+```{r read-inat-limits, eval = params$run_pipeline}
+#| code-summary: "Read iNaturalist limits and apply corrections"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs SquamBase and the WorldClim rasters in raw_data/, which are not in
+## the repository. The output of this step is saved in
+## data/anolis_bio_temperature_summaries.csv.
+inat_raw <- read_csv(inat_file, show_col_types = FALSE)
+inat <- imap(inat_sources, \(cols, src) {
+  inat_raw |>
+    transmute(binomial = scientific_name,    # iNat only has names
+              elev_limit_source = src,
+              elev_min = .data[[cols[1]]],
+              elev_max = .data[[cols[2]]])
+}) |>
+  bind_rows() |>
+  semi_join(species, by = "binomial")
+
+limits <- bind_rows(squam, poe, inat)
+if (correct_limits) {
+  limits <- limits |>
+    mutate(elev_min = if_else(elev_min == elev_max, 0, elev_min),
+           elev_max = if_else(elev_max < 100, 100, elev_max))
+}
+```
+
+LEFT OFF HERE! 
+```{r build-species-source-grid, eval = params$run_pipeline}
+#| code-summary: "Build every species x source combination"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs SquamBase and the WorldClim rasters in raw_data/, which are not in
+## the repository. The output of this step is saved in
+## data/anolis_bio_temperature_summaries.csv.
+# every species x source; elev_max is NA when the species has no limits
+grid <- species |>
+  expand_grid(elev_limit_source = sources) |>
+  left_join(limits, by = c("binomial", "elev_limit_source")) |>
+  mutate(has_limits = elev_limit_source == "none" | !is.na(elev_max))
+```
+
+```{r extract-cell-values, eval = params$run_pipeline}
+#| code-summary: "Extract elevation and BIO variables for every cell in each range"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the WorldClim rasters in raw_data/, which are not in the
+## repository. The output of this step is saved in
+## data/anolis_bio_temperature_summaries.csv.
+
+bio <- rast(file.path(bio_dir, sprintf("wc2.1_2.5m_bio_%d.tif", 1:11)))
+names(bio) <- bio_vars
+elev <- rast(elev_file)
+names(elev) <- "elev"
+layers <- crop(c(elev, bio), ext(ranges) + 1)
+
+cells <- terra::extract(layers, ranges, xy = TRUE) |>
+  filter(if_all(c(elev, all_of(bio_vars)), \(x) !is.na(x))) |>
+  mutate(binomial = ranges$binomial[ID], .keep = "unused")
+```
+
+```{r summarise-sources, eval = params$run_pipeline}
+#| code-summary: "Summarise the BIO variables within the limits of each source"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the WorldClim rasters in raw_data/, which are not in the
+## repository. The output of this step is saved in
+## data/anolis_bio_temperature_summaries.csv.
+
+# summary of the cells of one source (all cells for "none")
+summarise_source <- function(src) {
+  src_cells <- if (src == "none") {
+    cells
+  } else {
+    cells |>
+      inner_join(filter(limits, elev_limit_source == src), by = "binomial") |>
+      filter(elev >= elev_min, elev <= elev_max)
+  }
+  src_cells |>
+    select(binomial, all_of(bio_vars)) |>
+    pivot_longer(all_of(bio_vars), names_to = "bio_var") |>
+    group_by(binomial, bio_var) |>
+    summarise(n_cells = n(), mean = mean(value), min = min(value),
+              max = max(value), sd = sd(value), .groups = "drop") |>
+    mutate(elev_limit_source = src)
+}
+summaries <- map(sources, summarise_source) |> bind_rows()
+```
+
+```{r save-climate-summaries, eval = params$run_pipeline}
+#| code-summary: "Assemble and save the climate summaries"
+
+## Note: This code chunk only runs when run_pipeline is true (see README),
+## as it writes data/anolis_bio_temperature_summaries.csv.
+
+output <- grid |>
+  expand_grid(bio_var = bio_vars) |>
+  left_join(summaries, by = c("binomial", "elev_limit_source", "bio_var")) |>
+  mutate(n_cells = if_else(has_limits, replace_na(n_cells, 0L), NA_integer_),
+         elev_limit_source = factor(elev_limit_source, levels = sources),
+         bio_var = factor(bio_var, levels = bio_vars)) |>
+  arrange(binomial, elev_limit_source, bio_var) |>
+  select(binomial, TaxonID, elev_limit_source, elev_min, elev_max, n_cells,
+         bio_var, mean, min, max, sd)
+
+dir.create(dirname(output_file), showWarnings = FALSE, recursive = TRUE)
+write_csv(output, output_file)
+```
+
+```{r log-climate-dropped, eval = params$run_pipeline}
+#| code-summary: "Log species and sources that were lost"
+
+## Note: This code chunk only runs when run_pipeline is true (see README),
+## as it writes data/logs/climate_summaries_dropped.csv.
+
+squam_no_range <- squam_all |>
+  filter(!is.na(elev_max), is.na(gard_id) | !gard_id %in% species$TaxonID) |>
+  transmute(binomial = squam_name, elev_limit_source = "squambase",
+            reason = if_else(is.na(gard_id), "SquamBase limits but no GARD id",
+                             "SquamBase limits but no range in anolis_ranges.gpkg"))
+
+poe_no_range <- poe_all |>
+  filter(!is.na(elev_max), !binomial %in% species$binomial) |>
+  transmute(binomial, elev_limit_source = "poe",
+            reason = "Poe limits but no range in anolis_ranges.gpkg")
+
+inat_no_range <- inat_raw |>
+  filter(!scientific_name %in% species$binomial) |>
+  transmute(binomial = scientific_name, elev_limit_source = "inat (all)",
+            reason = "iNat name does not match any GARD range name")
+
+no_cells <- output |>
+  filter(n_cells == 0) |>
+  distinct(binomial, elev_limit_source) |>
+  mutate(elev_limit_source = as.character(elev_limit_source),
+         reason = if_else(elev_limit_source == "none",
+                          "no cell centre with climate data inside the range",
+                          "no cell of the range within the elevational limits"))
+
+dir.create(dirname(log_file), showWarnings = FALSE, recursive = TRUE)
+write_csv(bind_rows(squam_no_range, poe_no_range, inat_no_range, no_cells),
+          log_file)
+```
+
+```{r summarise-cell-elevation, eval = params$run_pipeline}
+#| code-summary: "Summarise the elevation of the cells kept under each source"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it needs the cells extracted from the WorldClim rasters above. It writes
+## data/anolis_elevation_summaries.csv.
+
+# every cell of each range, flagged as kept or not under each source with
+# limits ("none" keeps every cell); species without any cell are not listed
+cells_kept <- map(sources, \(src) {
+  if (src == "none") {
+    kept <- mutate(cells, keep = TRUE)
+  } else {
+    kept <- cells |>
+      inner_join(filter(limits, elev_limit_source == src), by = "binomial") |>
+      mutate(keep = elev >= elev_min & elev <= elev_max)
+  }
+  transmute(kept, binomial, x, y, elev, keep, elev_limit_source = src)
+}) |>
+  bind_rows()
+
+elevation_summaries <- cells_kept |>
+  group_by(binomial, elev_limit_source) |>
+  summarise(n_cells   = sum(keep),
+            elev_mean = if (any(keep)) mean(elev[keep]) else NA_real_,
+            elev_min  = if (any(keep)) min(elev[keep])  else NA_real_,
+            elev_max  = if (any(keep)) max(elev[keep])  else NA_real_,
+            .groups = "drop") |>
+  mutate(elev_limit_source = factor(elev_limit_source, levels = sources)) |>
+  arrange(binomial, elev_limit_source)
+
+write_csv(elevation_summaries, "data/anolis_elevation_summaries.csv")
+```
+
+```{r save-example-cells, eval = params$run_pipeline}
+#| code-summary: "Save the cells of the two example species for mapping"
+
+## Note: This code chunk only runs when run_pipeline is true (see README), as
+## it writes data/example_range_cells.csv.
+
+# two Central American species with limits from SquamBase, Poe and iNat: one
+# whose range shrinks a lot (and differently) under each source's limits, and
+# one whose range barely changes
+example_species <- c("Anolis laeviventris", "Anolis cupreus")
+
+cells_kept |>
+  filter(binomial %in% example_species) |>
+  pivot_wider(names_from = elev_limit_source, values_from = keep) |>
+  write_csv("data/example_range_cells.csv")
+
+rm(cells, cells_kept)
+```
+
+## Plots
+
+```{r load-climate-summaries}
+#| code-summary: "Load the climate summaries and compute changes relative to the whole range"
+
+# general database (SquamBase), expert database (Poe) and citizen science
+# (iNaturalist, four ways of setting the limits)
+limit_sources <- c("squambase", "poe", "inat_min_max", "inat_99", "inat_95",
+                   "inat_90")
+source_colors <- c(squambase = "#257de0", poe = "#f47230",
+                   inat_min_max = "#00b894", inat_99 = "#f2a600",
+                   inat_95 = "#ee7fac", inat_90 = "#008a17")
+# BIO variables in degrees C (bio3 is a percentage and bio4 is SD x 100)
+bio_vars_degc <- paste0("bio", c(1, 2, 5:11))
+
+climate <- read_csv("data/anolis_bio_temperature_summaries.csv",
+                    show_col_types = FALSE)
+
+# change in each statistic between the cells within the limits of a source and
+# all the cells of the range (source "none"), for species with >= 1 cell
+climate_change <- climate |>
+  filter(elev_limit_source %in% limit_sources, n_cells > 0) |>
+  inner_join(climate |>
+               filter(elev_limit_source == "none") |>
+               select(binomial, bio_var, mean_none = mean, min_none = min,
+                      max_none = max),
+             by = c("binomial", "bio_var")) |>
+  transmute(binomial, bio_var, n_cells,
+            elev_limit_source = factor(elev_limit_source, levels = limit_sources),
+            mean = mean - mean_none, min = min - min_none, max = max - max_none)
+```
+
+### a. Example of changes in ranges based on elevational boundaries
+
+```{r plot-example-ranges}
+#| code-summary: "Map the cells kept under SquamBase, Poe and iNaturalist limits for two example species"
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 5.5
+
+# cells of the example species, built in the save-example-cells chunk above
+example_cells <- read_csv("data/example_range_cells.csv",
+                          show_col_types = FALSE)
+example_sources <- c(squambase = "SquamBase", poe = "Poe",
+                     inat_95 = "iNaturalist 2.5-97.5%")
+
+plot_example <- function(species) {
+  limits_sp <- climate |>
+    filter(binomial == species, elev_limit_source %in% names(example_sources),
+           bio_var == "bio1") |>
+    mutate(panel = paste0(example_sources[elev_limit_source], ": ",
+                          round(elev_min), "-", round(elev_max), " m"))
+  cells <- example_cells |>
+    filter(binomial == species) |>
+    pivot_longer(all_of(names(example_sources)), names_to = "elev_limit_source",
+                 values_to = "kept") |>
+    left_join(select(limits_sp, elev_limit_source, panel),
+              by = "elev_limit_source") |>
+    mutate(panel = factor(panel, levels = limits_sp$panel[
+      match(names(example_sources), limits_sp$elev_limit_source)]))
+  ggplot(cells, aes(x = x, y = y)) +
+    geom_tile(data = filter(cells, !kept), fill = "grey85") +
+    geom_tile(data = filter(cells, kept), aes(fill = elev)) +
+    facet_wrap(~ panel, nrow = 1) +
+    scale_fill_gradient(low = "#cce3fd", high = "#0e3d7e",
+                        name = "Elevation (m)") +
+    coord_quickmap() +
+    labs(title = species, x = NULL, y = NULL) +
+    theme_bw() +
+    theme(plot.title = element_text(face = "italic"),
+          axis.text = element_blank(), axis.ticks = element_blank())
+}
+
+# grey cells are outside the elevational limits of the source
+ggpubr::ggarrange(plot_example("Anolis laeviventris"),
+                  plot_example("Anolis cupreus"),
+                  ncol = 1)
+```
+
+### b. Changes in mean, min, max of each BIO variable
+
+```{r plot-bio-changes}
+#| code-summary: "Plot the change in each BIO variable by source"
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 5
+
+climate_change |>
+  filter(bio_var %in% bio_vars_degc) |>
+  pivot_longer(c(mean, min, max), names_to = "stat", values_to = "change") |>
+  group_by(bio_var, elev_limit_source, stat) |>
+  summarise(median = median(change), q25 = quantile(change, 0.25),
+            q75 = quantile(change, 0.75), .groups = "drop") |>
+  mutate(stat = factor(stat, levels = c("mean", "min", "max")),
+         bio_var = factor(bio_var, levels = bio_vars_degc)) |>
+  ggplot(aes(x = bio_var, y = median, ymin = q25, ymax = q75,
+             color = elev_limit_source)) +
+  geom_hline(yintercept = 0, color = "grey60", linetype = "dashed") +
+  geom_pointrange(position = position_dodge(width = 0.7), size = 0.25) +
+  facet_wrap(~ stat, ncol = 3) +
+  scale_color_manual(values = source_colors, name = "Source") +
+  labs(x = NULL,
+       y = "Change relative to the whole range (°C)\nmedian and interquartile range across species") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+### c. Ranking of which variable changes the most
+
+```{r plot-variable-ranking}
+#| code-summary: "Rank the BIO variables by how much their mean changes"
+#| fig-align: center
+#| fig-width: 7
+#| fig-height: 4.5
+
+climate_change |>
+  filter(bio_var %in% bio_vars_degc) |>
+  group_by(bio_var, elev_limit_source) |>
+  summarise(median_abs_change = median(abs(mean)), .groups = "drop") |>
+  ggplot(aes(x = median_abs_change,
+             y = reorder(bio_var, median_abs_change),
+             color = elev_limit_source)) +
+  geom_point(size = 2.5) +
+  scale_color_manual(values = source_colors, name = "Source") +
+  labs(x = "Median absolute change in the mean across species (°C)", y = NULL) +
+  theme_bw()
+```
+
+### d. Ranking of which species changes the most by each variable
+
+```{r plot-species-ranking}
+#| code-summary: "Plot the 15 species whose mean BIO6 changes the most under SquamBase, Poe and iNaturalist limits"
+#| fig-align: center
+#| fig-width: 11
+#| fig-height: 4.5
+
+plot_ranking <- function(src, title) {
+  climate_change |>
+    filter(bio_var == "bio6", elev_limit_source == src) |>
+    slice_max(abs(mean), n = 15) |>
+    ggplot(aes(x = mean, y = reorder(binomial, mean))) +
+    geom_vline(xintercept = 0, color = "grey60", linetype = "dashed") +
+    geom_segment(aes(x = 0, xend = mean, yend = reorder(binomial, mean)),
+                 color = source_colors[[src]]) +
+    geom_point(color = source_colors[[src]], size = 2) +
+    labs(title = title, x = "Change in mean BIO6 (°C)", y = NULL) +
+    theme_bw() +
+    theme(axis.text.y = element_text(face = "italic"))
+}
+
+ggpubr::ggarrange(plot_ranking("squambase", "SquamBase"),
+                  plot_ranking("poe", "Poe"),
+                  plot_ranking("inat_95", "iNaturalist 2.5-97.5%"),
+                  nrow = 1)
+```
+
+```{r species-ranking-table}
+#| code-summary: "Table of the change in the mean of every BIO variable, species and source"
+
+climate_change |>
+  select(binomial, elev_limit_source, bio_var, n_cells, change_in_mean = mean) |>
+  mutate(change_in_mean = round(change_in_mean, 2)) |>
+  arrange(desc(abs(change_in_mean))) |>
+  DT::datatable(rownames = FALSE, filter = "top",
+                options = list(pageLength = 10, scrollX = TRUE))
+```
+
+### e. ΔBIO6 \~ ΔElev
+
+```{r plot-bio6-vs-elevation}
+#| code-summary: "Plot the change in BIO6 against the change in mean elevation"
+#| fig-align: center
+#| fig-width: 9
+#| fig-height: 6
+
+# mean elevation of the kept cells, built in the summarise-cell-elevation
+# chunk above
+elevation <- read_csv("data/anolis_elevation_summaries.csv",
+                      show_col_types = FALSE)
+
+elevation_change <- elevation |>
+  filter(elev_limit_source %in% limit_sources, n_cells > 0) |>
+  inner_join(elevation |>
+               filter(elev_limit_source == "none") |>
+               select(binomial, elev_mean_none = elev_mean),
+             by = "binomial") |>
+  transmute(binomial, elev_limit_source,
+            elev_change = elev_mean - elev_mean_none)
+
+climate_change |>
+  filter(bio_var == "bio6") |>
+  mutate(elev_limit_source = as.character(elev_limit_source)) |>
+  inner_join(elevation_change, by = c("binomial", "elev_limit_source")) |>
+  mutate(elev_limit_source = factor(elev_limit_source, levels = limit_sources)) |>
+  ggplot(aes(x = elev_change, y = mean, color = elev_limit_source)) +
+  geom_hline(yintercept = 0, color = "grey60", linetype = "dashed") +
+  geom_vline(xintercept = 0, color = "grey60", linetype = "dashed") +
+  geom_point(size = 1.5, alpha = 0.6) +
+  facet_wrap(~ elev_limit_source, nrow = 2) +
+  scale_color_manual(values = source_colors, guide = "none") +
+  scale_x_continuous(breaks = c(-1000, 0, 1000)) +
+  labs(x = "Change in mean elevation of the range (m)",
+       y = "Change in mean BIO6 (°C)") +
+  theme_bw()
+```
+
+### f. Comparing sources on the same species
+
+Each source gives limits for a different set of species, so part of the differences above can come from which species are compared. Here we only keep the species with limits from SquamBase, Poe and iNaturalist, and compare the change in mean BIO6 that each source gives for the same species.
+
+```{r plot-sources-same-species}
+#| code-summary: "Compare the change in BIO6 between sources for the species they share"
+#| fig-align: center
+#| fig-width: 7
+#| fig-height: 4.5
+
+shared_species <- climate_change |>
+  filter(bio_var == "bio6") |>
+  group_by(binomial) |>
+  filter(all(limit_sources %in% elev_limit_source)) |>
+  ungroup()
+
+ggplot(shared_species, aes(x = elev_limit_source, y = mean)) +
+  geom_hline(yintercept = 0, color = "grey60", linetype = "dashed") +
+  geom_line(aes(group = binomial), color = "grey80") +
+  geom_boxplot(aes(color = elev_limit_source), fill = NA,
+               outlier.shape = NA, width = 0.5) +
+  scale_color_manual(values = source_colors, guide = "none") +
+  labs(x = NULL,
+       y = "Change in mean BIO6 relative to the whole range (°C)",
+       subtitle = paste(n_distinct(shared_species$binomial),
+                        "species with limits from every source")) +
+  theme_bw()
+```
+
+```{r plot-variable-ranking-same-species}
+#| code-summary: "Rank the BIO variables by how much their mean changes, for the species with limits from every source"
+#| fig-align: center
+#| fig-width: 7
+#| fig-height: 4.5
+
+# same plot as in section c, keeping only the species with limits from
+# every source
+climate_change |>
+  filter(bio_var %in% bio_vars_degc,
+         binomial %in% shared_species$binomial) |>
+  group_by(bio_var, elev_limit_source) |>
+  summarise(median_abs_change = median(abs(mean)), .groups = "drop") |>
+  ggplot(aes(x = median_abs_change,
+             y = reorder(bio_var, median_abs_change),
+             color = elev_limit_source)) +
+  geom_point(size = 2.5) +
+  scale_color_manual(values = source_colors, name = "Source") +
+  labs(x = "Median absolute change in the mean across species (°C)", y = NULL,
+       subtitle = paste(n_distinct(shared_species$binomial),
+                        "species with limits from every source")) +
+  theme_bw()
+```

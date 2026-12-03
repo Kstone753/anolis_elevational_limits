@@ -1,0 +1,66 @@
+---
+title: "How elevational limits change the climates experienced by *Anolis* lizards"
+format:
+  html:
+    code-fold: true
+    fig-dpi: 300
+---
+
+## Overview
+
+Range maps tell us where a species lives, but not at which elevations. When we summarise the climate inside a range map, we average over every cell of the map, including mountain tops a lowland species never reaches and lowlands a montane species never visits. In this project we ask how much the climate experienced by each *Anolis* species changes when we restrict its range to its known elevational limits, and how much the answer depends on where those limits come from. We compare four scenarios:
+
+1. **No trimming**: the whole range map.
+2. **General database**: the range trimmed to the limits in SquamBase, a global database of squamate traits.
+3. **Expert database**: the range trimmed to the limits compiled by Poe (2025), an expert on *Anolis*.
+4. **Citizen science**: the range trimmed to limits derived from iNaturalist observations, using either the lowest and highest observation or the 0.5/99.5, 2.5/97.5 and 5/95 percentiles.
+
+We combine four sources of data:
+
+- **GARD 1.7** range maps (Roll et al. 2017; Caetano et al. 2022) for 429 *Anolis* species.
+- **SquamBase** (Meiri 2024), which reports a minimum and maximum elevation for each species.
+- **Poe (2025)**, expert elevational limits for 220 *Anolis* species.
+- **iNaturalist** observations of *Anolis* (130,018 observations), from which we derive our own elevational limits.
+- **WorldClim 2.1** temperature variables (BIO1–BIO11) and elevation at 2.5 arc-minutes.
+
+The analyses are organized into two vignettes. In each vignette, code is folded by default (click on "Code" to expand a code chunk). Chunks that need large raw files that are not included in this repository, or that would overwrite the processed data, only run when the pipeline is switched on (`run_pipeline`, see the README). Their output is saved in the `data` folder, so every figure and table can be reproduced from the data included here.
+
+```{mermaid}
+%%| fig-align: center
+flowchart LR
+  inat["iNaturalist<br>observations"] --> lim["Elevational limits<br>per species"]
+  squam["SquamBase"] --> lim
+  poe["Poe (2025)"] --> lim
+  gard["GARD 1.7<br>range maps"] --> ranges["Ranges<br>without water"]
+  ranges --> clim["Temperature within<br>ranges and limits"]
+  lim --> clim
+  wc["WorldClim 2.1<br>BIO1-BIO11, elevation"] --> clim
+```
+
+## Vignettes and analysis
+
+**Step 1. [Anolis Elevational Limits](elevational-limits.qmd)**. We derive elevational limits for each species from iNaturalist observations (the lowest and highest observation, and the 0.5/99.5, 2.5/97.5 and 5/95 percentiles) and compare them, and the limits reported in SquamBase, with the expert limits compiled by Poe (2025).
+
+**Step 2. [Changes in Climates Experienced](climate-experienced.qmd)**. We remove water from the GARD range maps, summarise the WorldClim temperature variables across each species' whole range and within its elevational limits from each source (SquamBase, Poe and iNaturalist), and compare how much the climate each species experiences changes.
+
+## Datasets
+
+The following datasets are used in this analysis and included in the repository:
+
+- `raw_data/anolis_inat_obs_cleaned.csv` - iNaturalist observations of *Anolis* with positional accuracy < 300 m, including the elevation of each observation.
+
+- `raw_data/poe_anolis_elevation_ranges.csv` - Minimum and maximum elevation of *Anolis* species from Poe (2025), with notes on how the limits of island species were set.
+
+- `data/inat_elevation_ranges.csv` - Elevational limits of 138 species derived from iNaturalist: number of observations, minimum and maximum elevation, and the 0.5/99.5, 2.5/97.5 and 5/95 percentiles.
+
+- `data/anolis_ranges.gpkg` - GARD 1.7 range polygons of 426 *Anolis* species with water (ocean and lakes) removed, with the area of each range before and after removing water.
+
+- `data/anolis_bio_temperature_summaries.csv` - Mean, minimum, maximum and SD of BIO1-BIO11 across the cells of each species' range, for each source of elevational limits (one row per species x source x BIO variable).
+
+- `data/anolis_elevation_summaries.csv` - Number of cells and their mean, minimum and maximum elevation for each species and source of elevational limits.
+
+- `data/example_range_cells.csv` - Cells of the ranges of two example species (*A. laeviventris* and *A. cupreus*), with their elevation and whether they fall within the limits of each source.
+
+- `data/logs/` - Observations and species dropped at each step, and why.
+
+The raw data used to build these datasets (GARD range maps, SquamBase and WorldClim rasters) are large or published elsewhere and are not included in this repository. `PROCESSING.md` describes how to obtain them; the vignettes expect them in the `raw_data` folder.

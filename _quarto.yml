@@ -1,0 +1,41 @@
+project:
+  title: "anolis_elevational_limits"
+  type: website
+  output-dir: docs
+  # notes/ holds working notes and practice scripts; it is not part of the site
+  render:
+    - "*.qmd"
+    - "!notes/"
+
+website:
+  announcement:
+    dismissable: false
+    position: above-navbar
+    content: "How elevational limits change the climates experienced by *Anolis* lizards"
+  navbar:
+    title: false
+    left:
+    - text: "Start Here"
+      href: index.qmd
+    - text: "Elevational Limits"
+      href: elevational-limits.qmd
+    - text: "Changes in Climates Experienced"
+      href: climate-experienced.qmd
+    right:
+    - icon: github
+      href: https://github.com/Kstone753/anolis_elevational_limits
+      aria-label: GitHub
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    lightbox: true
+
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 350
+execute:
+  warning: false
+  message: false

@@ -1,7 +1,13 @@
 ---
 title: "Anolis Elevational Limits"
-format: html
+format:
+  html:
+    code-fold: true
+    fig-dpi: 300
 editor: visual
+params:
+  # set to true to rebuild data/ (see README, "Rebuilding the data")
+  run_pipeline: false
 ---
 
 ## OUTLINE:
@@ -43,18 +49,20 @@ NOTE: For species that have only a few observations, the quantiles are not going
 
 First we specify all the files being created or filtered in. We are inputting our raw data and saving it as input_file, then specifying our resultant cleaned data as output_file, and then saving any changes we made/dropped observations as log_file.
 
-```{r}
+```{r define-files}
+#| code-summary: "Define input, output and log files"
 library(tidyverse)
 
 input_file  <- "raw_data/anolis_inat_obs_cleaned.csv"
-output_file <- "derived_data/inat_elevation_ranges.csv"
-log_file    <- "derived_data/logs/inat_elevation_ranges_dropped.csv"
+output_file <- "data/inat_elevation_ranges.csv"
+log_file    <- "data/logs/inat_elevation_ranges_dropped.csv"
 
 ```
 
 iNat automatically drops observations that are worse than a 300m threshold, so if that is okay then NULL keeps everything. You could assign a different threshold where observations with positional accuracy (m) is worse than this would get dropped.
 
-```{r}
+```{r positional-accuracy-threshold}
+#| code-summary: "Set the positional accuracy threshold"
 
 max_positional_accuracy <- NULL
 
@@ -64,7 +72,8 @@ Here we are reading in our raw data. We are suppressing R's normal function of t
 
 QUESTION: there's nothing in field.sex except a bunch of NA's what is the point of doing this extra step, are we even using this info?
 
-```{r}
+```{r read-inat-data}
+#| code-summary: "Read iNaturalist observations"
 
 obs <- read_csv(input_file, show_col_types = FALSE,
                 col_types = cols(field.sex = col_character()))
@@ -81,7 +90,8 @@ Then we take the observations being removed, summarize them, and save the summar
 
 Overall, this chunk is creating a function that will help to return the cleaned dataset and dropped list (that includes species, removal reason, and counts)
 
-```{r}
+```{r define-drop-obs}
+#| code-summary: "Define a function that drops observations and logs them"
 dropped <- list()
 drop_obs <- function(obs, keep, reason) {
   dropped[[reason]] <<- obs |>
@@ -96,7 +106,8 @@ Now we are using our new function we just created, inputting the given arguments
 
 1.  Dropping observations identified only to genus
 
-```{r}
+```{r drop-genus-only}
+#| code-summary: "Drop observations identified to genus only"
 
 obs <- drop_obs(obs, obs$scientific_name != "Anolis",
                 "identified to genus only")
@@ -104,7 +115,8 @@ obs <- drop_obs(obs, obs$scientific_name != "Anolis",
 
 2.  Dropping observations with no elevation (remember the drop_obs() function retains the TRUE observations and removes the FALSE observations -\> so here we are retaining observations that have an elevation and removing those that don't)
 
-```{r}
+```{r drop-missing-elevation}
+#| code-summary: "Drop observations with no elevation"
 obs <- drop_obs(obs, !is.na(obs$elevation), "missing elevation")
 ```
 
@@ -114,7 +126,8 @@ In this if statement, it is basically saying that if max_positional_accuracy has
 
 So if there is a specified max positional accuracy values, observations will only be retained if they have a positional accuracy value and that value is less than or equal to the specified threshold.
 
-```{r}
+```{r drop-positional-accuracy}
+#| code-summary: "Drop observations with coarse positional accuracy"
 if (!is.null(max_positional_accuracy)) {
   obs <- drop_obs(obs, !is.na(obs$positional_accuracy) &
                     obs$positional_accuracy <= max_positional_accuracy,
@@ -134,7 +147,8 @@ The "names = FALSE" just tells R to return only the numerical value instead of a
 
 The two lines of code find each column in the dataset whose name starts with "q" (aka all the quantile columns) and rounds their values to one decimal place. Finally, we will arrange the species alphabetically.
 
-```{r}
+```{r summarise-elevation-limits}
+#| code-summary: "Compute elevational limits per species"
 ranges <- obs |>
   group_by(scientific_name) |>
   summarise(
@@ -159,7 +173,11 @@ This chunk saves my new "ranges" dataset as a CSV file and creates the folder wh
 
 "ranges" is the dataframe we want to save and "output_file" is the file path and name where we want to save it, write_csv() just saves it as a csv file.
 
-```{r}
+```{r save-inat-limits, eval = params$run_pipeline}
+#| code-summary: "Save elevational limits"
+
+## Note: This code chunk only runs when run_pipeline is true (see README),
+## as it writes data/inat_elevation_ranges.csv.
 dir.create(dirname(output_file), showWarnings = FALSE, recursive = TRUE)
 write_csv(ranges, output_file)
 ```
@@ -170,7 +188,11 @@ Below that bind_rows() takes all of our entries stored in our list of dropped ob
 
 Finally we save our new "dropped" dataframe as a CSV file at the location specified by the path in log_file.
 
-```{r}
+```{r save-dropped-log, eval = params$run_pipeline}
+#| code-summary: "Save the log of dropped observations"
+
+## Note: This code chunk only runs when run_pipeline is true (see README),
+## as it writes data/logs/inat_elevation_ranges_dropped.csv.
 dir.create(dirname(log_file), showWarnings = FALSE, recursive = TRUE)
 dropped <- bind_rows(dropped) |>
   mutate(species_lost = !scientific_name %in% ranges$scientific_name)
@@ -179,9 +201,92 @@ write_csv(dropped, log_file)
 
 The result here is 138 species we can work with with sample sizes ranging from 1 to 92,221 observations (median 43). 32 of these species have fewer than 10 observations, and thus their percentile limits are close to their min and max.
 
+
+```{r inat-limits-table}
+#| code-summary: "Show the iNaturalist elevational limits"
+
+inat_limits <- read_csv(output_file, show_col_types = FALSE)
+DT::datatable(inat_limits, rownames = FALSE,
+              options = list(pageLength = 10, scrollX = TRUE))
+```
+
 ## Plots: 
 1. Elevational limit estimation comparison. 
 #how should I do this with the different quantile percentages??? which ones do I include on the plot, or should I make multiple plots?
 
+```{r load-limits-by-source}
+#| code-summary: "Load the elevational limits of every source"
+
+# limits of every source for each species with a range, after the corrections
+# in climate-experienced.qmd (min = max -> min = 0 m;
+# max < 100 m -> max = 100 m); one row per species x source
+limit_sources <- c("squambase", "poe", "inat_min_max", "inat_99", "inat_95",
+                   "inat_90")
+source_colors <- c(squambase = "#257de0", poe = "#f47230",
+                   inat_min_max = "#00b894", inat_99 = "#f2a600",
+                   inat_95 = "#ee7fac", inat_90 = "#008a17")
+
+# every source is compared with the expert database (Poe)
+reference_source <- "poe"
+
+limits <- read_csv("data/anolis_bio_temperature_summaries.csv",
+                   show_col_types = FALSE) |>
+  filter(bio_var == "bio1", elev_limit_source %in% limit_sources,
+         !is.na(elev_max)) |>
+  select(binomial, elev_limit_source, elev_min, elev_max) |>
+  mutate(elev_limit_source = factor(elev_limit_source, levels = limit_sources))
+
+# limits of each source next to the reference limits of the same species
+limits_long <- limits |>
+  pivot_longer(c(elev_min, elev_max), names_to = "limit", values_to = "elev")
+
+limits_vs_ref <- limits_long |>
+  filter(elev_limit_source != reference_source) |>
+  inner_join(limits_long |>
+               filter(elev_limit_source == reference_source) |>
+               select(binomial, limit, reference = elev),
+             by = c("binomial", "limit")) |>
+  mutate(limit = factor(limit, levels = c("elev_min", "elev_max"),
+                        labels = c("Lower limit", "Upper limit")),
+         elev_limit_source = droplevels(elev_limit_source))
+```
+
+```{r plot-limits-vs-reference}
+#| code-summary: "Plot the elevational limits of each source against Poe"
+#| fig-align: center
+#| fig-width: 10
+#| fig-height: 5
+
+ggplot(limits_vs_ref, aes(x = reference, y = elev,
+                          color = elev_limit_source)) +
+  geom_abline(slope = 1, intercept = 0, color = "grey60", linetype = "dashed") +
+  geom_point(size = 1.5, alpha = 0.7) +
+  facet_grid(limit ~ elev_limit_source) +
+  scale_color_manual(values = source_colors, guide = "none") +
+  coord_equal() +
+  labs(x = "Poe limit (m)", y = "Limit from each source (m)") +
+  theme_bw()
+```
+
 
 2. Changes in upper and lower elevational limits depending on source.
+
+```{r plot-limit-shifts}
+#| code-summary: "Plot how the lower and upper limits shift with the source"
+#| fig-align: center
+#| fig-width: 8
+#| fig-height: 4
+
+limits_vs_ref |>
+  mutate(shift = elev - reference) |>
+  ggplot(aes(x = shift, y = fct_rev(elev_limit_source),
+             color = elev_limit_source)) +
+  geom_vline(xintercept = 0, color = "grey60", linetype = "dashed") +
+  geom_jitter(height = 0.2, size = 1.2, alpha = 0.5) +
+  geom_boxplot(fill = NA, color = "grey20", outlier.shape = NA, width = 0.5) +
+  facet_wrap(~ limit) +
+  scale_color_manual(values = source_colors, guide = "none") +
+  labs(x = "Limit from each source minus Poe limit (m)", y = NULL) +
+  theme_bw()
+```
+
