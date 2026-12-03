@@ -4,8 +4,16 @@
 .Ruserdata
 .DS_Store
 
-# large external inputs (see PROCESSING.md and scripts/get_external_data.R)
-external_data/
+# raw_data/: only the small inputs are in git. The large inputs (GARD,
+# SquamBase, WorldClim, elev_masked.tif) and the Natural Earth cache stay
+# local; see PROCESSING.md, "Getting the raw data"
+raw_data/*
+!raw_data/anolis_inat_obs_cleaned.csv
+!raw_data/poe_anolis_elevation_ranges.csv
 
-# Natural Earth cache (re-downloaded by the scripts)
-derived_data/natural_earth/
+/.quarto/
+**/*.quarto_ipynb
+
+# rendered files in notes/ (notes are not part of the website)
+notes/*.html
+notes/*_files/
